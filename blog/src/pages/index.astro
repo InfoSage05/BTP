@@ -1,0 +1,62 @@
+---
+import { getEntry, render } from 'astro:content';
+import BlogLayout from '../layouts/BlogLayout.astro';
+import Comments from '../components/Comments.astro';
+
+const entry = await getEntry('blog', 'physics-anchored-chf');
+if (!entry) {
+  throw new Error('Missing blog entry: src/content/blog/physics-anchored-chf.mdx');
+}
+const { Content, headings } = await render(entry);
+const { title, subtitle, date, author, repoUrl } = entry.data;
+---
+
+<BlogLayout title={title} description={subtitle} headings={headings} githubUrl={repoUrl}>
+  <div class="editorial-shell pt-8 pb-12">
+    <div class="editorial-grid">
+      <div class="hidden xl:block" aria-hidden="true"></div>
+
+      <div class="min-w-0">
+        <article class="prose prose-editorial max-w-none min-w-0">
+          <header class="not-prose mb-12 text-center">
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight lowercase text-slate-900 dark:text-white leading-[1.08]">
+              {title}
+            </h1>
+            <p class="mt-4 text-[17px] sm:text-[18.5px] leading-relaxed text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              {subtitle}
+            </p>
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-[12px] text-slate-500 dark:text-slate-400">
+              <a
+                href="https://infosage05.github.io/my-portfolio/"
+                class="text-slate-700 dark:text-slate-300 hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors"
+              >
+                {author.toLowerCase()}
+              </a>
+              <span aria-hidden="true">·</span>
+              <span>{date}</span>
+              {repoUrl && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-[#e05a47] hover:underline"
+                  >
+                    github repo ↗
+                  </a>
+                </>
+              )}
+            </div>
+          </header>
+
+          <Content />
+        </article>
+
+        <Comments />
+      </div>
+
+      <div class="hidden xl:block" aria-hidden="true"></div>
+    </div>
+  </div>
+</BlogLayout>

@@ -1,0 +1,104 @@
+---
+import type { MarkdownHeading } from 'astro';
+import 'katex/dist/katex.min.css';
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import TocMinimap from '../components/TocMinimap.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  headings?: MarkdownHeading[];
+  githubUrl?: string;
+}
+
+const {
+  title,
+  description = 'Interactive notes on physics-anchored critical heat flux prediction.',
+  headings = [],
+  githubUrl = 'https://github.com/InfoSage05/BTP',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <script is:inline>
+      (function () {
+        try {
+          const stored = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+
+  <body class="bg-white text-slate-900 dark:bg-[#0b1021] dark:text-[#e6ebf5] antialiased">
+    <div class="paper-grain-overlay" aria-hidden="true"></div>
+    <div class="starry-sky-overlay" aria-hidden="true">
+      <div class="starfield-layer starfield-layer-a"></div>
+      <div class="starfield-layer starfield-layer-b"></div>
+    </div>
+
+    <div id="top" class="relative z-10 min-h-screen flex flex-col">
+      <header class="w-full">
+        <nav
+          class="editorial-shell flex items-center justify-between py-6 font-mono text-[13px]"
+          aria-label="Primary navigation"
+        >
+          <a
+            href="https://infosage05.github.io/my-portfolio/"
+            class="tracking-tight text-slate-900 dark:text-slate-100 hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors font-medium"
+          >
+            ayushman paul
+          </a>
+          <div class="flex items-center gap-5 text-slate-500 dark:text-slate-400">
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors"
+            >
+              github
+            </a>
+            <ThemeToggle />
+          </div>
+        </nav>
+      </header>
+
+      <TocMinimap headings={headings} />
+
+      <main class="flex-1 w-full">
+        <slot />
+      </main>
+
+      <footer class="editorial-shell mt-24 pb-16">
+        <div class="editorial-grid">
+          <div class="hidden xl:block" aria-hidden="true"></div>
+          <div class="border-t border-slate-200/80 dark:border-white/10 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[15px]">
+            <a
+              href="#top"
+              class="font-mono text-[13px] text-[#e05a47] hover:text-[#c94735] transition-colors"
+            >
+              &larr; back to top
+            </a>
+            <p class="italic text-slate-500 dark:text-slate-400 m-0">
+              thanks for reading!
+            </p>
+          </div>
+          <div class="hidden xl:block" aria-hidden="true"></div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

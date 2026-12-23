@@ -1,0 +1,458 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sketch: "Comic Neue", "Segoe Print", cursive, sans-serif;
+
+  --color-accent: #e05a47;
+  --color-accent-hover: #c94735;
+  --color-bg-light: #ffffff;
+  --color-ink-light: #111827;
+  --color-ink-muted-light: #525866;
+  --color-bg-dark: #0b1021;
+  --color-surface-dark: #131a2e;
+  --color-ink-dark: #e6ebf5;
+  --color-ink-muted-dark: #94a3b8;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-bg-light);
+    color: var(--color-ink-light);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html.dark {
+    background-color: var(--color-bg-dark);
+    color: var(--color-ink-dark);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-size: 18.5px;
+    line-height: 1.65;
+    position: relative;
+    overflow-x: clip;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  ::selection {
+    background-color: rgba(224, 90, 71, 0.22);
+    color: inherit;
+  }
+
+  h1, h2, h3, h4 {
+    scroll-margin-top: 5rem;
+  }
+}
+
+/* Light mode: fixed 140x140 SVG paper-grain noise overlay */
+.paper-grain-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.035;
+  background-repeat: repeat;
+  background-size: 140px 140px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23grain)' opacity='1'/%3E%3C/svg%3E");
+}
+
+html.dark .paper-grain-overlay {
+  display: none;
+}
+
+/* Dark mode ("moonlight"): deep navy sky with subtle twinkling CSS stars */
+.starry-sky-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse 120% 70% at 50% -10%, rgba(28, 42, 84, 0.55) 0%, rgba(11, 16, 33, 0) 65%);
+}
+
+html.dark .starry-sky-overlay {
+  display: block;
+}
+
+.starfield-layer {
+  position: absolute;
+  inset: -40px;
+  background-repeat: repeat;
+  will-change: opacity;
+}
+
+.starfield-layer-a {
+  background-size: 320px 320px;
+  background-image:
+    radial-gradient(1.1px 1.1px at 24px 36px, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(0.9px 0.9px at 88px 142px, rgba(210, 225, 255, 0.65), transparent),
+    radial-gradient(1.3px 1.3px at 164px 72px, rgba(255, 250, 240, 0.8), transparent),
+    radial-gradient(0.8px 0.8px at 242px 218px, rgba(190, 210, 255, 0.55), transparent),
+    radial-gradient(1.1px 1.1px at 296px 54px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(0.9px 0.9px at 56px 268px, rgba(230, 238, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 198px 286px, rgba(255, 245, 235, 0.65), transparent);
+  opacity: 0.75;
+  animation: moonlight-twinkle-a 7s ease-in-out infinite alternate;
+}
+
+.starfield-layer-b {
+  background-size: 460px 460px;
+  background-image:
+    radial-gradient(1.2px 1.2px at 42px 110px, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(0.8px 0.8px at 135px 38px, rgba(200, 220, 255, 0.5), transparent),
+    radial-gradient(1.4px 1.4px at 275px 190px, rgba(255, 240, 225, 0.7), transparent),
+    radial-gradient(0.9px 0.9px at 380px 320px, rgba(215, 230, 255, 0.55), transparent),
+    radial-gradient(1.1px 1.1px at 95px 390px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(0.8px 0.8px at 420px 85px, rgba(225, 235, 255, 0.45), transparent);
+  opacity: 0.5;
+  animation: moonlight-twinkle-b 11s ease-in-out infinite alternate;
+}
+
+@keyframes moonlight-twinkle-a {
+  0% { opacity: 0.45; }
+  50% { opacity: 0.82; }
+  100% { opacity: 0.55; }
+}
+
+@keyframes moonlight-twinkle-b {
+  0% { opacity: 0.6; }
+  50% { opacity: 0.28; }
+  100% { opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield-layer-a,
+  .starfield-layer-b {
+    animation: none;
+  }
+}
+
+/* 3-Column Editorial Grid + Tufte Right-Margin Sidenotes */
+.editorial-shell {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 1280px) {
+  .editorial-grid {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) minmax(0, 44rem) minmax(280px, 1fr);
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+}
+
+.sidenote-wrapper {
+  display: inline;
+}
+
+.sidenote-number {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: super;
+  margin-left: 0.1em;
+  cursor: pointer;
+  user-select: none;
+}
+
+.sidenote-body {
+  font-size: 0.81rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted-light);
+}
+
+html.dark .sidenote-body {
+  color: var(--color-ink-muted-dark);
+}
+
+.sidenote-body code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.35rem;
+  background-color: rgba(17, 24, 39, 0.055);
+}
+
+html.dark .sidenote-body code {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (min-width: 1280px) {
+  .sidenote-body {
+    display: block;
+    float: right;
+    clear: right;
+    margin-right: -20rem;
+    width: 17.5rem;
+    margin-top: 0.2rem;
+    margin-bottom: 1.15rem;
+    padding-left: 0.9rem;
+    border-left: 1px solid rgba(17, 24, 39, 0.1);
+  }
+  html.dark .sidenote-body {
+    border-left-color: rgba(255, 255, 255, 0.12);
+  }
+  .sidenote-number {
+    cursor: default;
+  }
+}
+
+@media (max-width: 1279px) {
+  .sidenote-body {
+    display: none;
+    margin: 0.65rem 0 0.9rem 0;
+    padding: 0.65rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(17, 24, 39, 0.1);
+    border-left: 2px solid var(--color-accent);
+    background-color: rgba(17, 24, 39, 0.025);
+  }
+  .sidenote-toggle:checked + .sidenote-body {
+    display: block;
+  }
+  html.dark .sidenote-body {
+    border-color: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--color-accent);
+    background-color: var(--color-surface-dark);
+  }
+}
+
+/* Editorial Prose */
+.prose-editorial {
+  font-size: 18.5px;
+  line-height: 1.65;
+  color: var(--color-ink-light);
+  --tw-prose-body: var(--color-ink-light);
+  --tw-prose-headings: var(--color-ink-light);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-ink-light);
+  --tw-prose-quotes: #374151;
+  --tw-prose-quote-borders: rgba(224, 90, 71, 0.45);
+  --tw-prose-hr: rgba(17, 24, 39, 0.1);
+  --tw-prose-code: #1f2937;
+}
+
+html.dark .prose-editorial {
+  color: var(--color-ink-dark);
+  --tw-prose-body: var(--color-ink-dark);
+  --tw-prose-headings: #f8fafc;
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: #f8fafc;
+  --tw-prose-quotes: #cbd5e1;
+  --tw-prose-quote-borders: rgba(224, 90, 71, 0.55);
+  --tw-prose-hr: rgba(255, 255, 255, 0.1);
+  --tw-prose-code: #e2e8f0;
+}
+
+.prose-editorial :is(h2, h3, h4) {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.prose-editorial h2 {
+  font-size: 1.55rem;
+  margin-top: 2.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.prose-editorial h3 {
+  font-size: 1.2rem;
+  margin-top: 2rem;
+  margin-bottom: 0.6rem;
+}
+
+.prose-editorial a:not(.not-prose) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(224, 90, 71, 0.35);
+}
+
+.prose-editorial a:not(.not-prose):hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.prose-editorial :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  font-weight: 500;
+  padding: 0.14em 0.38em;
+  border-radius: 0.375rem;
+  background-color: rgba(17, 24, 39, 0.055);
+  border: 1px solid rgba(17, 24, 39, 0.06);
+}
+
+.prose-editorial :not(pre) > code::before,
+.prose-editorial :not(pre) > code::after {
+  content: none;
+}
+
+html.dark .prose-editorial :not(pre) > code {
+  background-color: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Minimalist Shiki Code Blocks + Git-Style Inline Diffs */
+pre.astro-code {
+  margin-block: 1.6rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(17, 24, 39, 0.09);
+  background-color: rgba(248, 250, 252, 0.88) !important;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+html.dark pre.astro-code {
+  border-color: rgba(255, 255, 255, 0.09);
+  background-color: rgba(19, 26, 46, 0.88) !important;
+}
+
+html.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+
+.astro-code code {
+  display: inline-block;
+  min-width: 100%;
+  font-family: var(--font-mono);
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.astro-code .line {
+  display: inline-block;
+  width: calc(100% + 2.5rem);
+  margin-inline: -1.25rem;
+  padding-inline: 1.25rem;
+}
+
+.astro-code .line.diff.add {
+  background-color: rgba(22, 163, 74, 0.09);
+  color: #16a34a;
+}
+.astro-code .line.diff.add::before {
+  content: "+";
+  display: inline-block;
+  width: 1rem;
+  margin-left: -0.9rem;
+  color: #16a34a;
+  font-weight: 600;
+}
+.astro-code .line.diff.add span {
+  color: #16a34a !important;
+}
+
+html.dark .astro-code .line.diff.add {
+  background-color: rgba(74, 222, 128, 0.1);
+}
+html.dark .astro-code .line.diff.add::before,
+html.dark .astro-code .line.diff.add span {
+  color: #4ade80 !important;
+}
+
+.astro-code .line.diff.remove {
+  background-color: rgba(220, 38, 38, 0.085);
+  color: #dc2626;
+}
+.astro-code .line.diff.remove::before {
+  content: "-";
+  display: inline-block;
+  width: 1rem;
+  margin-left: -0.9rem;
+  color: #dc2626;
+  font-weight: 600;
+}
+.astro-code .line.diff.remove span {
+  color: #dc2626 !important;
+}
+
+html.dark .astro-code .line.diff.remove {
+  background-color: rgba(248, 113, 113, 0.11);
+}
+html.dark .astro-code .line.diff.remove::before,
+html.dark .astro-code .line.diff.remove span {
+  color: #f87171 !important;
+}
+
+/* Benchmark Tables */
+.prose-editorial table {
+  width: 100%;
+  margin-block: 1.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  border-radius: 0.875rem;
+  overflow: hidden;
+  display: table;
+}
+html.dark .prose-editorial table {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(19, 26, 46, 0.55);
+}
+.prose-editorial thead {
+  background-color: rgba(17, 24, 39, 0.035);
+}
+html.dark .prose-editorial thead {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.prose-editorial th {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: lowercase;
+  padding: 0.72rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.09);
+}
+.prose-editorial td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+  font-variant-numeric: tabular-nums;
+}
+.prose-editorial tbody tr:nth-child(even) {
+  background-color: rgba(17, 24, 39, 0.018);
+}
+html.dark .prose-editorial tbody tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+.prose-editorial tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.45rem;
+  margin-block: 1.35rem;
+}

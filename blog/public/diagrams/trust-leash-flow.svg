@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="Trust leash flow diagram">
+  <defs>
+    <style><![CDATA[
+      :root {
+        --bg: #ffffff; --ink: #1e1e1e; --muted: #52525b; --border: #2b2b2b;
+        --red: #e05a47; --red-fill: #fde8e5; --blue: #2563eb; --blue-fill: #dbeafe;
+        --purple: #7c3aed; --purple-fill: #ede9fe; --green: #059669; --green-fill: #d1fae5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a26; --ink: #f3f4f6; --muted: #9ca3af; --border: #cbd5e1;
+          --red: #f87171; --red-fill: #3d1f21; --blue: #60a5fa; --blue-fill: #1b2a44;
+          --purple: #a78bfa; --purple-fill: #2c2142; --green: #34d399; --green-fill: #15352b;
+        }
+      }
+      .sk { font-family: 'Excalifont', 'Comic Neue', 'Segoe Print', cursive, sans-serif; }
+      .mn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .card { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+      .flow { stroke: var(--border); stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; animation: mv 1.7s linear infinite; }
+      @keyframes mv { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+    ]]></style>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5 L2.8 5 z" fill="var(--border)"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="904" height="364" rx="16" class="card"/>
+  <text x="36" y="44" class="sk" fill="var(--ink)" font-size="22" font-weight="700">Physics Sets the Scale, ML Fills the Details</text>
+  <text x="36" y="64" class="sk" fill="var(--muted)" font-size="13">Water 10 MPa reference case: G = 2000 kg/m²s, D = 8 mm, L = 1 m, T_in = 200 °C</text>
+
+  <!-- Top branch: Physics baseline -->
+  <g transform="translate(46,98)">
+    <rect width="270" height="84" rx="12" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.2"/>
+    <text x="135" y="28" text-anchor="middle" class="sk" fill="var(--blue)" font-size="15" font-weight="700">Senior Engineer: Katto–Ohno</text>
+    <text x="135" y="52" text-anchor="middle" class="mn" fill="var(--ink)" font-size="14" font-weight="700">B = 3,085 kW/m²</text>
+    <text x="135" y="70" text-anchor="middle" class="sk" fill="var(--muted)" font-size="11.5">handles units, pressure &amp; fluid physics</text>
+  </g>
+
+  <!-- Bottom branch: ML residual -->
+  <g transform="translate(46,214)">
+    <rect width="220" height="82" rx="12" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2.2"/>
+    <text x="110" y="28" text-anchor="middle" class="sk" fill="var(--purple)" font-size="14.5" font-weight="700">Junior: ExtraTrees</text>
+    <text x="110" y="52" text-anchor="middle" class="mn" fill="var(--ink)" font-size="13" font-weight="700">suggests: −6% (−0.065)</text>
+    <text x="110" y="70" text-anchor="middle" class="sk" fill="var(--muted)" font-size="11">learns ln(CHF / B) only</text>
+  </g>
+
+  <!-- Trust Leash Gate -->
+  <g transform="translate(320,204)">
+    <rect width="224" height="102" rx="12" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2.2"/>
+    <text x="112" y="24" text-anchor="middle" class="sk" fill="var(--red)" font-size="14.5" font-weight="700">Trust Leash Gate c(t)</text>
+    <text x="112" y="46" text-anchor="middle" class="mn" fill="var(--ink)" font-size="11.5">t = 1 → up to 10×</text>
+    <text x="112" y="62" text-anchor="middle" class="mn" fill="var(--ink)" font-size="11.5">t = 0 → max 1.5×</text>
+    <text x="112" y="86" text-anchor="middle" class="sk" fill="var(--muted)" font-size="10.5">signals: u_d · u_s · u_f</text>
+  </g>
+
+  <!-- Multiply node -->
+  <circle cx="614" cy="196" r="24" fill="var(--bg)" stroke="var(--border)" stroke-width="2.4"/>
+  <text x="614" y="204" text-anchor="middle" class="mn" fill="var(--ink)" font-size="24" font-weight="700">×</text>
+
+  <!-- Output box -->
+  <g transform="translate(678,136)">
+    <rect width="200" height="120" rx="14" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2.4"/>
+    <text x="100" y="30" text-anchor="middle" class="sk" fill="var(--green)" font-size="14" font-weight="700">Final Prediction</text>
+    <text x="100" y="62" text-anchor="middle" class="mn" fill="var(--ink)" font-size="20" font-weight="700">2,892</text>
+    <text x="100" y="80" text-anchor="middle" class="mn" fill="var(--muted)" font-size="11.5">kW/m²</text>
+    <text x="100" y="102" text-anchor="middle" class="sk" fill="var(--green)" font-size="11.5" font-weight="700">± 90% calibrated band</text>
+  </g>
+
+  <!-- Connectors -->
+  <path d="M316 140 C470 140, 520 176, 588 188" class="flow" marker-end="url(#a2)"/>
+  <path d="M266 255 L314 255" class="flow" marker-end="url(#a2)"/>
+  <path d="M544 255 C575 255, 588 236, 598 218" class="flow" marker-end="url(#a2)"/>
+  <path d="M638 196 L672 196" class="flow" marker-end="url(#a2)"/>
+
+  <!-- Animated dots -->
+  <circle r="5" fill="var(--blue)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M316 140 C470 140, 520 176, 588 188"/></circle>
+  <circle r="5" fill="var(--purple)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M266 255 L314 255"/></circle>
+  <circle r="5" fill="var(--red)"><animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite" path="M544 255 C575 255, 588 236, 598 218"/></circle>
+  <circle r="5" fill="var(--green)"><animateMotion dur="1.2s" begin="0.9s" repeatCount="indefinite" path="M638 196 L672 196"/></circle>
+</svg>

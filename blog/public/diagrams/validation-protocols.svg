@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-label="Four escalating CHF validation protocols">
+  <defs>
+    <style><![CDATA[
+      :root {
+        --bg: #ffffff; --sub: #f8fafc; --ink: #1e1e1e; --muted: #52525b; --border: #2b2b2b;
+        --red: #e05a47; --blue: #2563eb; --green: #059669;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a26; --sub: #1e2436; --ink: #f3f4f6; --muted: #9ca3af; --border: #cbd5e1;
+          --red: #f87171; --blue: #60a5fa; --green: #34d399;
+        }
+      }
+      .sk { font-family: 'Excalifont', 'Comic Neue', 'Segoe Print', cursive, sans-serif; }
+      .mn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .card { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+    ]]></style>
+  </defs>
+
+  <rect x="8" y="8" width="884" height="374" rx="16" class="card"/>
+  <text x="36" y="46" class="sk" fill="var(--ink)" font-size="22" font-weight="700">Four Levels of Validation Honesty</text>
+  <text x="36" y="67" class="sk" fill="var(--muted)" font-size="13">Blue = training data · Red = test data held out from the model</text>
+
+  <!-- Row 1 -->
+  <g transform="translate(36,90)">
+    <rect width="828" height="58" rx="10" fill="var(--sub)" stroke="var(--border)" stroke-opacity="0.25"/>
+    <text x="18" y="34" class="sk" fill="var(--ink)" font-size="14.5" font-weight="700">1. Random 80/20</text>
+    <g transform="translate(215,18)">
+      <rect x="0" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="26" y="0" width="22" height="22" rx="4" fill="var(--red)"/>
+      <rect x="52" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="78" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="104" y="0" width="22" height="22" rx="4" fill="var(--red)"/>
+      <rect x="130" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="156" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="182" y="0" width="22" height="22" rx="4" fill="var(--blue)"/>
+    </g>
+    <text x="455" y="34" class="mn" fill="var(--muted)" font-size="12">near-twins everywhere → trees hit R² = 0.999</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(36,160)">
+    <rect width="828" height="58" rx="10" fill="var(--sub)" stroke="var(--border)" stroke-opacity="0.25"/>
+    <text x="18" y="34" class="sk" fill="var(--ink)" font-size="14.5" font-weight="700">2. Unseen Source</text>
+    <g transform="translate(215,18)">
+      <rect x="0" y="0" width="52" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="58" y="0" width="52" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="116" y="0" width="52" height="22" rx="4" fill="var(--red)"/>
+      <rect x="174" y="0" width="32" height="22" rx="4" fill="var(--blue)"/>
+    </g>
+    <text x="455" y="34" class="mn" fill="var(--muted)" font-size="12">12 ML families median: 0.96 → 0.60</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g transform="translate(36,230)">
+    <rect width="828" height="58" rx="10" fill="var(--sub)" stroke="var(--green)" stroke-width="1.6"/>
+    <text x="18" y="34" class="sk" fill="var(--ink)" font-size="14.5" font-weight="700">3. Unseen Dataset</text>
+    <g transform="translate(215,18)">
+      <rect x="0" y="0" width="136" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="142" y="0" width="64" height="22" rx="4" fill="var(--red)"/>
+    </g>
+    <text x="455" y="34" class="mn" fill="var(--green)" font-size="12" font-weight="700">ML alone: −1.09  ·  Ours: 0.76 (0.94 pooled)</text>
+  </g>
+
+  <!-- Row 4 -->
+  <g transform="translate(36,300)">
+    <rect width="828" height="58" rx="10" fill="var(--sub)" stroke="var(--red)" stroke-opacity="0.6"/>
+    <text x="18" y="34" class="sk" fill="var(--ink)" font-size="14.5" font-weight="700">4. Unseen Fluid</text>
+    <g transform="translate(215,18)">
+      <rect x="0" y="0" width="100" height="22" rx="4" fill="var(--blue)"/>
+      <rect x="106" y="0" width="100" height="22" rx="4" fill="var(--red)"/>
+    </g>
+    <text x="455" y="34" class="mn" fill="var(--red)" font-size="12" font-weight="700">R-123 held out: ML −1246  ·  Ours: 0.46</text>
+  </g>
+</svg>

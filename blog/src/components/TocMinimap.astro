@@ -1,0 +1,170 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings = [] } = Astro.props;
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{tocItems.length > 0 && (
+  <aside
+    class="toc-minimap group fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 z-30 hidden lg:block"
+    aria-label="Table of contents"
+  >
+    <div class="flex flex-col gap-2.5 py-3 pr-2 transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0">
+      {tocItems.map((item, idx) => (
+        <div
+          class="toc-rail-item flex items-center gap-2.5"
+          data-toc-rail-id={item.slug}
+          data-active={idx === 0 ? 'true' : 'false'}
+        >
+          <span
+            class:list={[
+              'toc-tick block h-[2px] rounded-full transition-all duration-200',
+              item.depth === 2 ? 'w-4' : 'w-2.5',
+              idx === 0 ? 'bg-[#e05a47] !w-5' : 'bg-slate-300 dark:bg-slate-700',
+            ]}
+          />
+          <span
+            class:list={[
+              'toc-active-label max-w-[140px] truncate font-mono text-[10.5px] leading-none text-[#e05a47] transition-opacity duration-200',
+              idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none',
+            ]}
+          >
+            {item.text.toLowerCase()}
+          </span>
+        </div>
+      ))}
+    </div>
+
+    <nav
+      class="pointer-events-none fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 -translate-x-2 w-64 max-h-[72vh] overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/90 p-4 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 dark:border-white/10 dark:bg-[#131a2e]/90"
+    >
+      <div class="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+        on this page
+      </div>
+      <ul class="space-y-1.5 list-none p-0 m-0">
+        {tocItems.map((item, idx) => (
+          <li class={item.depth === 3 ? 'pl-3' : ''}>
+            <a
+              href={`#${item.slug}`}
+              data-toc-link-id={item.slug}
+              class:list={[
+                'toc-link block rounded-md px-2 py-1 text-[12px] leading-snug transition-colors no-underline',
+                idx === 0
+                  ? 'text-[#e05a47] font-medium bg-[#e05a47]/10'
+                  : 'text-slate-600 hover:text-[#e05a47] dark:text-slate-300 dark:hover:text-[#e05a47]',
+              ]}
+            >
+              {item.text.toLowerCase()}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+<script is:inline>
+  (function () {
+    function initTocScrollSpy() {
+      const railItems = Array.from(document.querySelectorAll('[data-toc-rail-id]'));
+      if (!railItems.length) return;
+
+      const validIds = new Set(railItems.map((el) => el.getAttribute('data-toc-rail-id')));
+      const sections = Array.from(document.querySelectorAll('article h2[id], article h3[id]')).filter(
+        (el) => validIds.has(el.id)
+      );
+      if (!sections.length) return;
+
+      let currentId = sections[0].id;
+
+      function setActive(id) {
+        if (!id) return;
+        currentId = id;
+        railItems.forEach((el) => {
+          const active = el.getAttribute('data-toc-rail-id') === id;
+          el.setAttribute('data-active', active ? 'true' : 'false');
+          const tick = el.querySelector('.toc-tick');
+          const label = el.querySelector('.toc-active-label');
+          if (tick) {
+            tick.classList.toggle('bg-[#e05a47]', active);
+            tick.classList.toggle('!w-5', active);
+            tick.classList.toggle('bg-slate-300', !active);
+            tick.classList.toggle('dark:bg-slate-700', !active);
+          }
+          if (label) {
+            label.classList.toggle('opacity-100', active);
+            label.classList.toggle('opacity-0', !active);
+          }
+        });
+        document.querySelectorAll('[data-toc-link-id]').forEach((el) => {
+          const active = el.getAttribute('data-toc-link-id') === id;
+          el.classList.toggle('text-[#e05a47]', active);
+          el.classList.toggle('font-medium', active);
+          el.classList.toggle('bg-[#e05a47]/10', active);
+          el.classList.toggle('text-slate-600', !active);
+          el.classList.toggle('dark:text-slate-300', !active);
+        });
+      }
+
+      function updateActiveSection() {
+        const scrollBottom = window.scrollY + window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        if (scrollBottom >= docHeight - 40) {
+          const lastId = sections[sections.length - 1].id;
+          if (lastId !== currentId) setActive(lastId);
+          return;
+        }
+
+        const triggerLine = Math.min(window.innerHeight * 0.3, 220);
+        let activeId = sections[0].id;
+        for (let i = 0; i < sections.length; i++) {
+          const rect = sections[i].getBoundingClientRect();
+          if (rect.top <= triggerLine) {
+            activeId = sections[i].id;
+          } else {
+            break;
+          }
+        }
+        if (activeId !== currentId) {
+          setActive(activeId);
+        }
+      }
+
+      let ticking = false;
+      function onScroll() {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(() => {
+            updateActiveSection();
+            ticking = false;
+          });
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      window.addEventListener('hashchange', updateActiveSection);
+
+      document.querySelectorAll('[data-toc-link-id]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const id = link.getAttribute('data-toc-link-id');
+          if (id) setActive(id);
+        });
+      });
+
+      setActive(sections[0].id);
+      updateActiveSection();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTocScrollSpy);
+    } else {
+      initTocScrollSpy();
+    }
+  })();
+</script>

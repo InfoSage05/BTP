@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="Physics-Anchored CHF 5-Layer Architecture">
+  <defs>
+    <style><![CDATA[
+      :root {
+        --bg: #ffffff; --bg-sub: #fafaf8; --ink: #1e1e1e; --muted: #52525b; --border: #2b2b2b;
+        --red: #e05a47; --red-fill: #fde8e5; --blue: #2563eb; --blue-fill: #dbeafe;
+        --purple: #7c3aed; --purple-fill: #ede9fe; --green: #059669; --green-fill: #d1fae5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #161a26; --bg-sub: #1e2436; --ink: #f3f4f6; --muted: #9ca3af; --border: #cbd5e1;
+          --red: #f87171; --red-fill: #3d1f21; --blue: #60a5fa; --blue-fill: #1b2a44;
+          --purple: #a78bfa; --purple-fill: #2c2142; --green: #34d399; --green-fill: #15352b;
+        }
+      }
+      .sk { font-family: 'Excalifont', 'Comic Neue', 'Segoe Print', cursive, sans-serif; }
+      .mn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .card { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
+      .title { fill: var(--ink); font-size: 23px; font-weight: 700; }
+      .sub { fill: var(--muted); font-size: 13px; }
+      .bt { fill: var(--ink); font-size: 15px; font-weight: 700; }
+      .bl { fill: var(--ink); font-size: 12px; }
+      .bm { fill: var(--muted); font-size: 11px; }
+      .flow { stroke: var(--border); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+      .dash { stroke-dasharray: 7 6; animation: mv 1.8s linear infinite; }
+      @keyframes mv { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+    ]]></style>
+    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1 1.5 L8.5 5 L1 8.5 L2.8 5 z" fill="var(--border)"/>
+    </marker>
+  </defs>
+
+  <rect x="8" y="8" width="944" height="484" rx="16" class="card"/>
+  <text x="36" y="46" class="sk title">Physics-Anchored CHF Architecture (5 Layers)</text>
+  <text x="36" y="67" class="sk sub">Physics sets the scale · ML learns only the residual · Trust leash blocks wild extrapolation</text>
+
+  <rect x="36" y="84" width="888" height="32" rx="9" fill="var(--bg-sub)" stroke="var(--muted)" stroke-opacity="0.4" stroke-dasharray="5 4"/>
+  <circle cx="60" cy="100" r="5.5" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2"/>
+  <text x="73" y="104" class="sk bl">blue = physics</text>
+  <circle cx="205" cy="100" r="5.5" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2"/>
+  <text x="218" y="104" class="sk bl">purple = ML residual</text>
+  <circle cx="385" cy="100" r="5.5" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2"/>
+  <text x="398" y="104" class="sk bl">red = trust bound guard</text>
+  <circle cx="595" cy="100" r="5.5" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2"/>
+  <text x="608" y="104" class="sk bl">green = calibrated 90% interval</text>
+
+  <!-- Layer 0 -->
+  <g transform="translate(42,146)">
+    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.3"/>
+    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--blue)"/>
+    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 0</text>
+    <text x="90" y="26" class="sk bt">Fluid-Agnostic π</text>
+    <rect x="16" y="42" width="228" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.4"/>
+    <text x="130" y="60" text-anchor="middle" class="mn bl">Raw: P, G, D, L, T_in</text>
+    <text x="130" y="81" text-anchor="middle" class="sk bm">↓ CoolProp saturation properties</text>
+    <rect x="16" y="88" width="228" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"/>
+    <text x="130" y="106" text-anchor="middle" class="mn bl">5 groups π (no fluid name!)</text>
+  </g>
+
+  <!-- Layer 1 -->
+  <g transform="translate(348,146)">
+    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.3"/>
+    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--blue)"/>
+    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 1</text>
+    <text x="90" y="26" class="sk bt">Physics Backbone</text>
+    <text x="130" y="56" text-anchor="middle" class="sk bt">Katto–Ohno (1984)</text>
+    <rect x="24" y="68" width="212" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.4"/>
+    <text x="130" y="86" text-anchor="middle" class="mn bl">B = B(π)  [kW/m²]</text>
+    <text x="130" y="114" text-anchor="middle" class="sk bm">zero fitted parameters</text>
+  </g>
+
+  <!-- Layer 2 -->
+  <g transform="translate(654,146)">
+    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2.3"/>
+    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--purple)"/>
+    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 2</text>
+    <text x="90" y="26" class="sk bt">Residual Learner</text>
+    <text x="130" y="56" text-anchor="middle" class="sk bt">ExtraTrees (300 trees)</text>
+    <rect x="22" y="68" width="216" height="28" rx="6" fill="var(--bg)" stroke="var(--purple)" stroke-width="1.4"/>
+    <text x="130" y="86" text-anchor="middle" class="mn bl">f(π) ≈ ln(CHF / B)</text>
+    <text x="130" y="114" text-anchor="middle" class="sk bm">learns only what physics misses</text>
+  </g>
+
+  <!-- Layer 3 -->
+  <g transform="translate(96,332)">
+    <path d="M4 2 Q178 -1 352 3 Q356 64 351 124 Q176 128 3 123 Q-2 62 4 2 Z" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2.3"/>
+    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--red)"/>
+    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 3</text>
+    <text x="90" y="26" class="sk bt">Trust Score &amp; Leash Guard</text>
+    <rect x="18" y="42" width="318" height="28" rx="6" fill="var(--bg)" stroke="var(--red)" stroke-width="1.4"/>
+    <text x="177" y="60" text-anchor="middle" class="mn bl">t ∈ [0,1] → c(t) ∈ [1.5×, 10×] clips f(π)</text>
+    <text x="177" y="92" text-anchor="middle" class="sk bl">Mahalanobis u_d · corr spread u_s · unseen fluid u_f</text>
+    <text x="177" y="110" text-anchor="middle" class="sk bm">unfamiliar input? snaps tightly back toward B</text>
+  </g>
+
+  <!-- Layer 4 -->
+  <g transform="translate(514,332)">
+    <path d="M4 2 Q180 -1 360 3 Q364 64 359 124 Q178 128 3 123 Q-2 62 4 2 Z" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2.3"/>
+    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--green)"/>
+    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 4</text>
+    <text x="90" y="26" class="sk bt">Conformal 90% Interval</text>
+    <rect x="18" y="42" width="326" height="28" rx="6" fill="var(--bg)" stroke="var(--green)" stroke-width="1.5"/>
+    <text x="181" y="60" text-anchor="middle" class="mn bl">CHF = B · exp(clip(f(π))) ± q₉₀</text>
+    <text x="181" y="92" text-anchor="middle" class="sk bt" style="fill: var(--green); font-size: 14px;">Unseen coverage: 59% → 92%</text>
+    <text x="181" y="110" text-anchor="middle" class="sk bm">calibrated across held-out datasets (LODO)</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M304 211 L344 211" class="flow" marker-end="url(#arw)"/>
+  <path d="M610 211 L650 211" class="flow" marker-end="url(#arw)"/>
+  <path d="M784 277 C784 318, 274 286, 274 328" class="flow dash" marker-end="url(#arw)"/>
+  <path d="M452 394 L508 394" class="flow" marker-end="url(#arw)"/>
+
+  <!-- Animated dots -->
+  <circle r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5">
+    <animateMotion dur="1.6s" repeatCount="indefinite" path="M304 211 L344 211"/>
+  </circle>
+  <circle r="5" fill="var(--purple)" stroke="var(--bg)" stroke-width="1.5">
+    <animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite" path="M610 211 L650 211"/>
+  </circle>
+  <circle r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="1.5">
+    <animateMotion dur="3.0s" repeatCount="indefinite" path="M784 277 C784 318, 274 286, 274 328"/>
+  </circle>
+  <circle r="5.5" fill="var(--green)" stroke="var(--bg)" stroke-width="1.5">
+    <animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M452 394 L508 394"/>
+  </circle>
+</svg>
