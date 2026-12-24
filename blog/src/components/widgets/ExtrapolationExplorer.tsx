@@ -99,27 +99,25 @@ export default function ExtrapolationExplorer(): React.JSX.Element {
   }, [model, split]);
 
   return (
-    <div className="not-prose my-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#131a2e] sm:p-6">
+    <div className="not-prose my-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#e05a47]">
-            interactive · extrapolation lab
-          </div>
-          <h4 className="m-0 text-base font-semibold text-slate-900 dark:text-slate-100">
-            Split A (Random) vs Split C (Train ≤ 16 MPa, Test 17–21 MPa)
+          <div className="text-xs text-[var(--ink-subtle)]">Interactive extrapolation lab</div>
+          <h4 className="mt-0.5 mb-0 text-[15px] font-semibold text-[var(--ink-strong)]">
+            Split A (Random) vs. Split C (Train ≤ 16 MPa, Test 17–21 MPa)
           </h4>
         </div>
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-900">
+        <div className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] p-0.5">
           {(['splitA', 'splitC'] as SplitId[]).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => setSplit(s)}
               className={[
-                'rounded-lg px-3 py-1.5 font-mono text-xs transition cursor-pointer',
+                'rounded px-2.5 py-1 text-xs transition-colors cursor-pointer',
                 split === s
-                  ? 'bg-white font-semibold text-slate-900 shadow-sm dark:bg-[#1e293b] dark:text-white'
-                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400',
+                  ? 'bg-[var(--accent-soft)] font-medium text-[var(--ink-strong)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-strong)]',
               ].join(' ')}
             >
               {s === 'splitA' ? 'Split A (Random)' : 'Split C (Extrap.)'}
@@ -135,10 +133,10 @@ export default function ExtrapolationExplorer(): React.JSX.Element {
             type="button"
             onClick={() => setModelId(m.id)}
             className={[
-              'rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer',
+              'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer',
               modelId === m.id
-                ? 'border-[#e05a47] bg-[#e05a47]/10 text-[#e05a47]'
-                : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300',
+                ? 'border-[var(--link)] bg-[var(--accent-soft)] text-[var(--ink-strong)] font-medium'
+                : 'border-[var(--border)] bg-transparent text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink-strong)]',
             ].join(' ')}
           >
             {m.label}
@@ -150,9 +148,9 @@ export default function ExtrapolationExplorer(): React.JSX.Element {
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full min-w-[420px] h-auto">
           {split === 'splitC' && (
             <g>
-              <rect x={xS(16)} y={PT} width={xS(21) - xS(16)} height={H - PT - PB} fill="#e05a47" opacity="0.1" />
-              <line x1={xS(16)} y1={PT} x2={xS(16)} y2={H - PB} stroke="#e05a47" strokeDasharray="5 4" strokeWidth="1.5" />
-              <text x={xS(18.5)} y={PT + 16} textAnchor="middle" fill="#e05a47" fontSize="11" fontWeight="600">
+              <rect x={xS(16)} y={PT} width={xS(21) - xS(16)} height={H - PT - PB} fill="#7aa2f7" opacity="0.08" />
+              <line x1={xS(16)} y1={PT} x2={xS(16)} y2={H - PB} stroke="#7aa2f7" strokeDasharray="5 4" strokeWidth="1.5" opacity="0.7" />
+              <text x={xS(18.5)} y={PT + 16} textAnchor="middle" fill="#7aa2f7" fontSize="11" fontWeight="600">
                 Unseen (17–21 MPa)
               </text>
             </g>
@@ -174,22 +172,22 @@ export default function ExtrapolationExplorer(): React.JSX.Element {
           </text>
 
           <path d={truthPath} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="2" strokeDasharray="4 4" />
-          <path d={predPath} fill="none" stroke={model.color} strokeWidth="2.8" strokeLinecap="round" />
+          <path d={predPath} fill="none" stroke={model.color} strokeWidth="2.6" strokeLinecap="round" />
         </svg>
       </div>
 
-      <div className="mt-4 flex flex-col gap-2 rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-900/60 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-5 font-mono text-sm">
+      <div className="mt-4 flex flex-col gap-2 border-t border-[var(--border)] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-5 font-mono text-sm text-[var(--ink-strong)]">
           <span>
-            <span className="text-slate-500 dark:text-slate-400">R²: </span>
+            <span className="text-[var(--ink-subtle)]">R²: </span>
             <strong style={{ color: model.color }}>{metrics.r2.toFixed(3)}</strong>
           </span>
           <span>
-            <span className="text-slate-500 dark:text-slate-400">MAPE: </span>
+            <span className="text-[var(--ink-subtle)]">MAPE: </span>
             <strong>{metrics.mape}</strong>
           </span>
         </div>
-        <p className="m-0 text-xs text-slate-600 dark:text-slate-300 sm:max-w-md sm:text-right">
+        <p className="m-0 text-xs text-[var(--ink-muted)] sm:max-w-md sm:text-right">
           {metrics.takeaway}
         </p>
       </div>

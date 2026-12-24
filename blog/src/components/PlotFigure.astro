@@ -15,64 +15,63 @@ const {
   figLabel,
   title,
   caption,
-  wide = false,
   isGif = false,
 } = Astro.props;
 
 const imgAlt = alt || title || caption;
-const dialogId = `bp-zoom-${Math.random().toString(36).slice(2, 10)}`;
+const dialogId = `eh-zoom-${Math.random().toString(36).slice(2, 10)}`;
 ---
 
-<figure class:list={['bp-figure not-prose', wide && 'bp-figure-wide']}>
-  <div class="bp-figure-header">
-    <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-      <span class="bp-figure-label">{figLabel}</span>
-      {title && <span class="bp-figure-title">{title}</span>}
+<figure class="eh-figure not-prose">
+  <div class="eh-figure-head">
+    <div class="min-w-0">
+      <span class="eh-figure-meta">{figLabel}</span>
+      {title && <span class="eh-figure-title">{title}</span>}
     </div>
-    <div class="flex items-center gap-2 shrink-0">
-      <span class:list={['bp-figure-badge', isGif && 'bp-figure-badge--gif']}>
-        {isGif ? 'Animated overview' : 'Click to zoom'}
-      </span>
-    </div>
+    <button
+      type="button"
+      data-open-dialog={dialogId}
+      class="shrink-0 bg-transparent border-0 p-0 text-xs text-[var(--ink-subtle)] hover:text-[var(--link)] transition-colors cursor-pointer"
+    >
+      {isGif ? 'Expand ↗' : 'Zoom ↗'}
+    </button>
   </div>
 
   <button
     type="button"
     data-open-dialog={dialogId}
     aria-label={`Zoom ${figLabel}${title ? ': ' + title : ''}`}
-    class="bp-figure-viewport w-full border-0 cursor-zoom-in text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bp-accent)]"
+    class="eh-figure-frame block w-full cursor-zoom-in text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--link)]"
   >
     <img
       src={src}
       alt={imgAlt}
       loading={isGif ? 'eager' : 'lazy'}
       decoding="async"
-      class="w-full h-auto max-h-[680px] object-contain rounded-lg"
+      class="mx-auto w-full h-auto max-h-[680px] object-contain rounded-md"
     />
   </button>
 
-  <figcaption class="bp-figure-caption">
-    <strong class="font-semibold text-[var(--bp-ink)] mr-1.5">
-      {figLabel}.
-    </strong>
+  <figcaption class="eh-figure-caption">
+    <span class="font-medium text-[var(--ink-strong)] mr-1.5">{figLabel}.</span>
     {caption}
   </figcaption>
 </figure>
 
 <dialog id={dialogId} class="bp-lightbox" aria-label={title || figLabel}>
   <div
-    class="relative flex max-h-[92vh] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] shadow-2xl"
+    class="relative flex max-h-[92vh] max-w-[94vw] flex-col overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl"
     data-lightbox-panel
   >
-    <div class="bp-figure-header">
-      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
-        <span class="bp-figure-label">{figLabel}</span>
-        {title && <span class="bp-figure-title">{title}</span>}
+    <div class="flex items-center justify-between gap-4 border-b border-[var(--border)] px-4 py-3">
+      <div class="min-w-0">
+        <span class="eh-figure-meta">{figLabel}</span>
+        {title && <span class="eh-figure-title">{title}</span>}
       </div>
       <button
         type="button"
         data-close-dialog={dialogId}
-        class="rounded-lg border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] px-3 py-1 text-xs font-medium text-[var(--bp-ink)] hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] cursor-pointer"
+        class="shrink-0 rounded-md border border-[var(--border-strong)] bg-transparent px-2.5 py-1 text-xs text-[var(--ink-muted)] hover:border-[var(--link)] hover:text-[var(--ink-strong)] cursor-pointer"
       >
         Close (Esc)
       </button>
@@ -80,7 +79,9 @@ const dialogId = `bp-zoom-${Math.random().toString(36).slice(2, 10)}`;
     <div class="overflow-auto bg-white p-4 flex items-center justify-center">
       <img src={src} alt={imgAlt} class="max-h-[76vh] w-auto max-w-full object-contain" />
     </div>
-    <div class="bp-figure-caption">{caption}</div>
+    <div class="border-t border-[var(--border)] px-4 py-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+      {caption}
+    </div>
   </div>
 </dialog>
 

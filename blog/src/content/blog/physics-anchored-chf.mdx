@@ -26,7 +26,7 @@ That sudden cliff edge is called <Term client:idle term="CHF" definition="Critic
 For years, machine learning papers on boiling heat transfer have trained models on experimental databases and celebrated headline scores like `R² = 0.999`. In this post, I walk through what happened when I stopped trusting random train/test splits, why pure machine learning falls apart on a brand-new laboratory or fluid, and how a **5-layer physics-anchored model** solves the problem by letting physics carry the scale while machine learning learns a bounded, auditable correction.
 
 <PlotFigure
-  src="/charts/graphical_abstract.gif"
+  src="/charts/graphical_abstract.gif?v=2"
   figLabel="Graphical Abstract"
   title="Physics-Anchored CHF Prediction at a Glance"
   caption="Animated overview of the full pipeline: five dimensionless groups strip away fluid names, Katto–Ohno supplies a zero-parameter physical baseline, ExtraTrees learns the log-ratio correction, a trust score clips extreme extrapolations, and pairwise cross-dataset calibration builds honest 90% intervals."
@@ -137,13 +137,13 @@ If you feed a tree model raw pressure in `kPa` alongside a categorical fluid lab
 Switching from raw physical units to these five dimensionless groups cut prediction error on unseen refrigerants by **10× to 32×** while keeping water accuracy intact (`R² = 0.851` vs. `0.849`). Here is the exact feature transformation from `scripts/prof_tasks/physics_arms.py`:
 
 ```python
-DIMLESS = ["Katto_We_inv", "rho_ratio_gl", "LtoD_dim", "dh_sub_star", "P_red"] # [!code ++]
+DIMLESS = ["Katto_We_inv", "rho_ratio_gl", "LtoD_dim", "dh_sub_star", "P_red"]
 G = df["G_kg_m2s"].clip(lower=1e-6)
-df["Katto_We_inv"] = df["sigma"] * df["rho_l"] / (G ** 2 * l_m.clip(lower=1e-9)) # [!code ++]
-df["rho_ratio_gl"] = df["rho_g"] / df["rho_l"] # [!code ++]
-df["LtoD_dim"]     = l_m / d_m.clip(lower=1e-9) # [!code ++]
-df["dh_sub_star"]  = df["dh_sub"] / df["h_fg"] # [!code ++]
-df["P_red"]        = df["P_kPa"] * 1e3 / df["P_crit"] # [!code ++]
+df["Katto_We_inv"] = df["sigma"] * df["rho_l"] / (G ** 2 * l_m.clip(lower=1e-9))
+df["rho_ratio_gl"] = df["rho_g"] / df["rho_l"]
+df["LtoD_dim"]     = l_m / d_m.clip(lower=1e-9)
+df["dh_sub_star"]  = df["dh_sub"] / df["h_fg"]
+df["P_red"]        = df["P_kPa"] * 1e3 / df["P_crit"]
 ```
 
 To see how heavily the corpus leans toward a single source, look at the logarithmic record breakdown below. NRC alone contributes more than eight out of every ten rows, which means any unweighted pooled score can look great while completely failing on smaller refrigerant and helical-coil campaigns.
@@ -262,8 +262,8 @@ Zooming into Layer 3 clarifies how the trust leash actually fires. Rather than a
 In code, the entire anchor-and-leash mechanism is surprisingly compact. Here are the core constants and prediction lines directly from `scripts/prof_tasks/pipeline.py`:
 
 ```python
-BOUND_MIN = 1.5      # tightest clip on the correction, at trust = 0 # [!code ++]
-BOUND_MAX = 10.0     # loosest clip, at trust = 1 # [!code ++]
+BOUND_MIN = 1.5      # tightest clip on the correction, at trust = 0
+BOUND_MAX = 10.0     # loosest clip, at trust = 1
 TRUST_BANDS = (0.33, 0.66)
 
 def mahalanobis(train: np.ndarray, test: np.ndarray) -> np.ndarray:
@@ -280,9 +280,9 @@ self.model_ = ExtraTreesRegressor(n_estimators=300, n_jobs=-1, random_state=self
 
 # Inside CHFPipeline.trust() & _point():
 sig = [norm(mahalanobis(self.train_dim_, te[DIM].to_numpy(float)), self.d_lo_, self.d_hi_)]
-t = np.clip(1.0 - np.maximum.reduce(sig), 0.0, 1.0) # [!code ++]
-cap = np.log(BOUND_MIN) + t * (np.log(BOUND_MAX) - np.log(BOUND_MIN)) # [!code ++]
-anchored = np.log(base) + np.clip(self.model_.predict(X), -cap, cap) # [!code ++]
+t = np.clip(1.0 - np.maximum.reduce(sig), 0.0, 1.0)
+cap = np.log(BOUND_MIN) + t * (np.log(BOUND_MAX) - np.log(BOUND_MIN))
+anchored = np.log(base) + np.clip(self.model_.predict(X), -cap, cap)
 ```
 
 Seeing the complete prediction pathway in one schematic shows how the physics arm, the residual learner, the calibration slice, and the trust-scaled bound work together without any black-box routing switches.
@@ -395,8 +395,8 @@ for held in names:
     m = CHFPipeline(alpha=alpha, seed=seed).fit(tr)
     p = m.predict(te)["chf"].to_numpy()
     y = te["CHF_kW_m2"].to_numpy(float)
-    res.append(np.abs(np.log(np.clip(y, 1e-9, None)) - np.log(np.clip(p, 1e-9, None)))) # [!code ++]
-return float(np.quantile(np.concatenate(res), 1 - alpha)) # [!code ++]
+    res.append(np.abs(np.log(np.clip(y, 1e-9, None)) - np.log(np.clip(p, 1e-9, None))))
+return float(np.quantile(np.concatenate(res), 1 - alpha))
 ```
 
 The flow diagram below contrasts why naive in-sample calibration systematically under-covers against how pairwise source-excluded calibration measures real cross-laboratory error before issuing intervals.

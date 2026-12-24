@@ -3,8 +3,8 @@
  * GitHub Discussions comment section powered by Giscus.
  *
  * Configured for InfoSage05/BTP (repoId: R_kgDOT1hM8g).
- * Once you pick a Discussions category on https://giscus.app/ (e.g., "General"),
- * replace `category` and `categoryId` below with the values from your Giscus snippet.
+ * Select a Discussions category on https://giscus.app/ and paste `category`
+ * and `categoryId` below to activate live comments.
  */
 interface Props {
   repo?: string;
@@ -30,29 +30,29 @@ const isConfigured =
 <section
   id="comments"
   aria-label="Comments"
-  class="not-prose mt-20 pt-10 border-t border-[var(--bp-border)]"
+  class="not-prose mt-20 pt-10 border-t border-[var(--border)]"
 >
   <div class="mb-6 flex items-baseline justify-between gap-4">
-    <h2 class="font-sans text-[1.35rem] font-semibold tracking-tight text-[var(--bp-ink)] m-0">
+    <h2 class="font-sans text-[1.3rem] font-semibold tracking-tight text-[var(--ink-strong)] m-0">
       Comments &amp; Discussion
     </h2>
-    <span class="text-xs font-medium text-[var(--bp-ink-subtle)]">
-      Powered by GitHub Discussions
+    <span class="text-xs text-[var(--ink-subtle)]">
+      GitHub Discussions
     </span>
   </div>
 
   {isConfigured ? (
     <div
       id="giscus-container"
-      data-repo="InfoSage05/BTP"
-      data-repo-id="R_kgDOT1hM8g"
-      data-category="General"
-      data-category-id="DIC_kwDOT1hM8s4DOPq8"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
       class="min-h-[180px]"
     />
   ) : (
-    <div class="rounded-2xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface-muted)] p-6 text-[14.5px] leading-relaxed text-[var(--bp-ink-muted)]">
-      <p class="m-0 font-semibold text-[var(--bp-ink)]">
+    <div class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-5 text-[14px] leading-relaxed text-[var(--ink-muted)]">
+      <p class="m-0 font-medium text-[var(--ink-strong)]">
         One final step to activate Giscus comments
       </p>
       <p class="mt-2 mb-0 text-[13.5px]">
@@ -63,12 +63,10 @@ const isConfigured =
           href="https://giscus.app/"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-[var(--bp-accent)] underline"
         >
           giscus.app
         </a>
-        , select a Discussions category (such as <strong>General</strong> or <strong>Announcements</strong>), and paste the generated{' '}
-        <code class="font-mono text-[12px]">data-category</code> and{' '}
+        , select a Discussions category, and paste <code class="font-mono text-[12px]">data-category</code> and{' '}
         <code class="font-mono text-[12px]">data-category-id</code> into{' '}
         <code class="font-mono text-[12px]">src/components/Comments.astro</code>.
       </p>

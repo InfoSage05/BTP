@@ -16,7 +16,7 @@ const PRESETS: Preset[] = [
     trust: 0.92,
     baseline: 3085,
     rawLogCorrection: -0.065,
-    note: 'Paper reference case (G=2000, D=8 mm, L=1 m, 200°C): Katto–Ohno 3,085 → Anchored 2,892 kW/m² (−6%).',
+    note: 'Reference case (G=2000, D=8 mm, L=1 m, 200°C): Katto–Ohno 3,085 → Anchored 2,892 kW/m² (−6%).',
   },
   {
     id: 'coil-water',
@@ -32,7 +32,7 @@ const PRESETS: Preset[] = [
     trust: 0.0,
     baseline: 185,
     rawLogCorrection: 1.85,
-    note: 'Unseen fluid flags u_f = 1 → trust drops to 0.00! The leash snaps shut to 1.5×, blocking a huge ML blow-up.',
+    note: 'Unseen fluid flags u_f = 1 → trust drops to 0.00. The leash tightens to 1.5×, blocking a large ML blow-up.',
   },
 ];
 
@@ -65,27 +65,25 @@ export default function PhysicsLeashSimulator(): React.JSX.Element {
   };
 
   return (
-    <div className="not-prose my-8 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#131a2e] sm:p-6">
+    <div className="not-prose my-9 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] p-5 sm:p-6">
       <div className="mb-4">
-        <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#e05a47]">
-          interactive · trust leash simulator
-        </div>
-        <h4 className="m-0 text-base font-semibold text-slate-900 dark:text-slate-100">
-          Senior Engineer (Katto–Ohno) + Junior on a Leash (ExtraTrees)
+        <div className="text-xs text-[var(--ink-subtle)]">Interactive simulator</div>
+        <h4 className="mt-0.5 mb-0 text-[15px] font-semibold text-[var(--ink-strong)]">
+          Physics Anchor (Katto–Ohno) + Trust-Leashed Correction (ExtraTrees)
         </h4>
       </div>
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button
             key={p.id}
             type="button"
             onClick={() => applyPreset(p)}
             className={[
-              'rounded-full border px-3 py-1 text-xs font-medium transition cursor-pointer',
+              'rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer',
               activePreset === p.id
-                ? 'border-[#2563eb] bg-[#2563eb]/10 text-[#2563eb] dark:text-blue-300'
-                : 'border-slate-200 text-slate-600 hover:border-slate-300 dark:border-slate-700 dark:text-slate-300',
+                ? 'border-[var(--link)] bg-[var(--accent-soft)] text-[var(--ink-strong)] font-medium'
+                : 'border-[var(--border)] bg-transparent text-[var(--ink-muted)] hover:border-[var(--border-strong)] hover:text-[var(--ink-strong)]',
             ].join(' ')}
           >
             {p.label}
@@ -95,9 +93,11 @@ export default function PhysicsLeashSimulator(): React.JSX.Element {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <div className="mb-1 flex justify-between text-xs font-medium">
-            <span>Trust Score <code>t</code></span>
-            <span className="font-mono text-[#059669]">{trust.toFixed(2)} (max leash: {calc.capFactor.toFixed(2)}×)</span>
+          <div className="mb-1.5 flex justify-between text-xs text-[var(--ink-muted)]">
+            <span>Trust score <code className="font-mono text-[var(--ink-strong)]">t</code></span>
+            <span className="font-mono text-[var(--link)]">
+              {trust.toFixed(2)} (cap: {calc.capFactor.toFixed(2)}×)
+            </span>
           </div>
           <input
             type="range"
@@ -106,18 +106,18 @@ export default function PhysicsLeashSimulator(): React.JSX.Element {
             step={0.01}
             value={trust}
             onChange={(e) => { setActivePreset(''); setTrust(parseFloat(e.target.value)); }}
-            className="w-full accent-[#059669]"
+            className="w-full accent-[var(--link)]"
           />
-          <div className="flex justify-between font-mono text-[10px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[10.5px] text-[var(--ink-subtle)]">
             <span>0.00 (unseen → 1.5×)</span>
             <span>1.00 (familiar → 10×)</span>
           </div>
         </label>
 
         <label className="block">
-          <div className="mb-1 flex justify-between text-xs font-medium">
-            <span>Raw ML Suggestion <code>f(π)</code></span>
-            <span className="font-mono text-[#7c3aed]">{calc.rawFactor.toFixed(2)}×</span>
+          <div className="mb-1.5 flex justify-between text-xs text-[var(--ink-muted)]">
+            <span>Raw ML suggestion <code className="font-mono text-[var(--ink-strong)]">f(π)</code></span>
+            <span className="font-mono text-[var(--ink-strong)]">{calc.rawFactor.toFixed(2)}×</span>
           </div>
           <input
             type="range"
@@ -126,9 +126,9 @@ export default function PhysicsLeashSimulator(): React.JSX.Element {
             step={0.05}
             value={rawLog}
             onChange={(e) => { setActivePreset(''); setRawLog(parseFloat(e.target.value)); }}
-            className="w-full accent-[#7c3aed]"
+            className="w-full accent-[var(--link)]"
           />
-          <div className="flex justify-between font-mono text-[10px] text-slate-400">
+          <div className="mt-1 flex justify-between font-mono text-[10.5px] text-[var(--ink-subtle)]">
             <span>0.10× (−90%)</span>
             <span>1.00× (0%)</span>
             <span>10.0× (+900%)</span>
@@ -136,36 +136,38 @@ export default function PhysicsLeashSimulator(): React.JSX.Element {
         </label>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 dark:border-blue-900/60 dark:bg-blue-950/30">
-          <div className="font-mono text-[10.5px] uppercase text-blue-700 dark:text-blue-300">Katto–Ohno Anchor B</div>
-          <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
-            {baseline.toLocaleString()} <span className="text-xs font-normal">kW/m²</span>
+      <div className="mt-6 grid grid-cols-1 gap-3 border-t border-[var(--border)] pt-4 sm:grid-cols-3">
+        <div className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
+          <div className="text-[11px] text-[var(--ink-subtle)]">Katto–Ohno baseline B</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-[var(--ink-strong)]">
+            {baseline.toLocaleString()} <span className="text-xs font-normal text-[var(--ink-muted)]">kW/m²</span>
           </div>
         </div>
-        <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3 dark:border-purple-900/60 dark:bg-purple-950/30">
-          <div className="font-mono text-[10.5px] uppercase text-purple-700 dark:text-purple-300">
-            {calc.wasClipped ? 'Leash Engaged!' : 'Applied Factor'}
+
+        <div className="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
+          <div className="text-[11px] text-[var(--ink-subtle)]">
+            {calc.wasClipped ? 'Leash engaged' : 'Applied multiplier'}
           </div>
-          <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
+          <div className="mt-1 font-mono text-lg font-semibold text-[var(--ink-strong)]">
             {calc.clippedFactor.toFixed(2)}×
           </div>
           {calc.wasClipped && (
-            <div className="font-mono text-[10.5px] text-[#e05a47]">
+            <div className="mt-0.5 font-mono text-[10.5px] text-[var(--warm)]">
               clipped from {calc.rawFactor.toFixed(2)}× ({Math.round(calc.unclippedChf).toLocaleString()} kW/m²)
             </div>
           )}
         </div>
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-          <div className="font-mono text-[10.5px] uppercase text-emerald-700 dark:text-emerald-300">Final Anchored CHF</div>
-          <div className="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
-            {Math.round(calc.finalChf).toLocaleString()} <span className="text-xs font-normal">kW/m²</span>
+
+        <div className="rounded-md border border-[var(--border-strong)] bg-[var(--surface-subtle)] p-3">
+          <div className="text-[11px] text-[var(--link)]">Final anchored CHF</div>
+          <div className="mt-1 font-mono text-lg font-semibold text-[var(--ink-strong)]">
+            {Math.round(calc.finalChf).toLocaleString()} <span className="text-xs font-normal text-[var(--ink-muted)]">kW/m²</span>
           </div>
         </div>
       </div>
 
       {activePreset && (
-        <p className="mt-3 mb-0 text-xs text-slate-500 dark:text-slate-400">
+        <p className="mt-3.5 mb-0 text-xs leading-relaxed text-[var(--ink-muted)]">
           {PRESETS.find((p) => p.id === activePreset)?.note}
         </p>
       )}

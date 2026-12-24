@@ -68,10 +68,10 @@ export default function Term({
         ref={refs.setReference}
         {...getReferenceProps()}
         className={[
-          'inline cursor-help border-b border-dotted border-current bg-transparent p-0 font-inherit transition-colors duration-150 focus:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[#e05a47]/60',
+          'inline cursor-help border-b-[1.5px] border-dotted border-[var(--ink-muted)] bg-transparent p-0 font-inherit text-inherit transition-colors duration-150 focus:outline-none',
           isOpen
-            ? 'border-[#e05a47] text-[#e05a47]'
-            : 'hover:border-[#e05a47] hover:text-[#e05a47]',
+            ? 'border-[var(--link)] text-[var(--ink-strong)]'
+            : 'hover:border-[var(--link)] hover:text-[var(--ink-strong)]',
           className,
         ].join(' ')}
       >
@@ -84,10 +84,10 @@ export default function Term({
             ref={refs.setFloating}
             style={floatingStyles}
             {...getFloatingProps()}
-            className="z-50 max-w-xs rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm leading-relaxed text-slate-700 shadow-lg dark:border-slate-700 dark:bg-[#161d31] dark:text-slate-200 sm:max-w-sm"
+            className="z-50 max-w-xs rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-left text-sm leading-relaxed text-[var(--ink)] shadow-xl sm:max-w-sm"
           >
             {heading && (
-              <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#e05a47]">
+              <div className="mb-1 text-xs font-semibold text-[var(--link)]">
                 {heading}
               </div>
             )}
