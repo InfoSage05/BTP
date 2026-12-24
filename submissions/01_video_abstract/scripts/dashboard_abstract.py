@@ -342,16 +342,9 @@ def render(f):
     o.text(40, 42, "BTP PROJECT · VIDEO ABSTRACT", fontsize=11.5, color=TEAL, weight="bold", va="center")
     o.text(40, 92, "Machine Learning for Critical Heat Flux", fontsize=36, weight="bold", color=INK, va="center")
     o.text(40, 140, "Can ML predict the boiling limit outside the data it learned from?", fontsize=16, color="#4A5663", va="center")
-    names = [("Mauryavardhan Singh", "23ME10048"), ("Mayank Nagar", "23ME10049"),
-             ("Ayushman Paul", "23MF3IM02"), ("Hardik Mahawar", "23ME31037")]
-    for i, (n, r) in enumerate(names):
-        cx = 1300 + (i % 2) * 310
-        cy = 40 + (i // 2) * 32
-        o.text(cx + 175, cy, n, fontsize=14, weight="bold", ha="right", va="center")
-        o.text(cx + 185, cy, r, fontsize=13, color=MUTED, va="center")
-    o.text(1880, 108, "Prof. Chirodeep Bakli (Professor)  ·  Prof. Bikash Pattanayak (Supervisor)",
-           fontsize=12.5, ha="right", va="center")
-    o.text(1880, 136, "School of Energy Science and Engineering · IIT Kharagpur", fontsize=12.5,
+    o.text(1880, 74, "Prof. Chirodeep Bakli (Professor)  ·  Prof. Bikash Pattanayak (Supervisor)",
+           fontsize=13.5, weight="bold", color=INK, ha="right", va="center")
+    o.text(1880, 112, "School of Energy Science and Engineering · IIT Kharagpur", fontsize=13.5,
            color=TEAL, ha="right", va="center")
     o.plot([40, 1880], [158, 158], color=CARD_EC, lw=1.2)
     o.text(40, 478, "WHAT WE FOUND  ·  A MODEL MUST BE TESTED OUTSIDE ITS TRAINING DATA",
