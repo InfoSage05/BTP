@@ -18,7 +18,7 @@ const {
   description = 'Interactive thermal engineering notes on physics-anchored Critical Heat Flux prediction.',
   headings = [],
   githubUrl = 'https://github.com/InfoSage05/BTP',
-  docId = 'CHF · RESEARCH NOTEBOOK',
+  docId = 'CHF Research',
 } = Astro.props;
 ---
 
@@ -28,7 +28,7 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title} · ayushman paul</title>
+    <title>{title} · Ayushman Paul</title>
 
     <script is:inline>
       (function () {
@@ -54,37 +54,39 @@ const {
         style="background-color: var(--bp-nav-bg);"
       >
         <nav
-          class="editorial-shell flex h-14 items-center justify-between gap-4 font-mono text-[13px]"
+          class="editorial-shell flex h-16 items-center justify-between gap-4 text-sm"
           aria-label="Primary navigation"
         >
           <div class="flex items-center gap-3 min-w-0">
             <a
               href="https://infosage05.github.io/my-portfolio/"
-              class="group inline-flex items-center gap-2 font-semibold tracking-tight text-[var(--bp-ink)] hover:text-[var(--bp-accent)] transition-colors whitespace-nowrap"
+              class="group inline-flex items-center gap-2.5 font-semibold tracking-tight text-[var(--bp-ink)] hover:text-[var(--bp-accent)] transition-colors whitespace-nowrap"
             >
               <span
-                class="inline-block h-2 w-2 rounded-[1px] bg-[var(--bp-accent)] transition-transform group-hover:scale-125"
+                class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bp-accent)] text-xs font-bold text-white shadow-sm transition-transform group-hover:scale-105"
                 aria-hidden="true"
-              ></span>
-              <span>ayushman paul</span>
+              >
+                AP
+              </span>
+              <span class="text-[15px]">Ayushman Paul</span>
             </a>
             <span
-              class="hidden sm:inline-block h-3.5 w-px bg-[var(--bp-border-strong)]"
+              class="hidden sm:inline-block h-4 w-px bg-[var(--bp-border-strong)]"
               aria-hidden="true"
             ></span>
-            <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-[var(--bp-ink-subtle)] truncate">
+            <span class="hidden sm:inline-block text-xs font-medium text-[var(--bp-ink-subtle)] truncate">
               {docId}
             </span>
           </div>
 
-          <div class="flex items-center gap-3.5 text-[var(--bp-ink-muted)]">
+          <div class="flex items-center gap-3 text-[var(--bp-ink-muted)]">
             <a
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-md border border-[var(--bp-border)] bg-[var(--bp-surface)] px-2.5 py-1 text-xs hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-full border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--bp-ink)] hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] transition-colors"
             >
-              github ↗
+              GitHub ↗
             </a>
             <ThemeToggle />
           </div>
@@ -100,15 +102,15 @@ const {
       <footer class="editorial-shell mt-20 pb-14">
         <div class="editorial-grid">
           <div class="hidden xl:block" aria-hidden="true"></div>
-          <div class="border-t border-[var(--bp-border-strong)] pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[14px]">
+          <div class="border-t border-[var(--bp-border)] pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
             <a
               href="#top"
-              class="font-mono text-[12.5px] text-[var(--bp-accent)] hover:text-[var(--bp-accent-hover)] transition-colors"
+              class="text-xs font-medium text-[var(--bp-accent)] hover:text-[var(--bp-accent-hover)] transition-colors"
             >
-              &uarr; back to top
+              &uarr; Back to top
             </a>
-            <p class="font-mono text-[12px] text-[var(--bp-ink-subtle)] m-0">
-              ayushman paul · physics-anchored chf research
+            <p class="text-xs text-[var(--bp-ink-subtle)] m-0">
+              Ayushman Paul · Physics-Anchored CHF Research
             </p>
           </div>
           <div class="hidden xl:block" aria-hidden="true"></div>

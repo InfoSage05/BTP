@@ -30,36 +30,36 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
           />
           <span
             class:list={[
-              'toc-active-label max-w-[148px] truncate font-mono text-[10.5px] leading-none text-[var(--bp-accent)] transition-opacity duration-200',
+              'toc-active-label max-w-[152px] truncate text-[11px] font-medium leading-none text-[var(--bp-accent)] transition-opacity duration-200',
               idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none',
             ]}
           >
-            {item.text.toLowerCase()}
+            {item.text}
           </span>
         </div>
       ))}
     </div>
 
     <nav
-      class="pointer-events-none fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 -translate-x-2 w-64 max-h-[72vh] overflow-y-auto rounded-xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] p-4 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100"
+      class="pointer-events-none fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 -translate-x-2 w-64 max-h-[72vh] overflow-y-auto rounded-2xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] p-4 opacity-0 shadow-xl backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100"
     >
-      <div class="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-[var(--bp-ink-subtle)]">
-        on this page
+      <div class="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--bp-ink-subtle)]">
+        On this page
       </div>
-      <ul class="space-y-1.5 list-none p-0 m-0">
+      <ul class="space-y-1 list-none p-0 m-0">
         {tocItems.map((item, idx) => (
           <li class={item.depth === 3 ? 'pl-3' : ''}>
             <a
               href={`#${item.slug}`}
               data-toc-link-id={item.slug}
               class:list={[
-                'toc-link block rounded-md px-2 py-1 text-[12px] leading-snug transition-colors no-underline',
+                'toc-link block rounded-lg px-2.5 py-1.5 text-[12.5px] leading-snug transition-colors no-underline',
                 idx === 0
-                  ? 'text-[var(--bp-accent)] font-medium bg-[var(--bp-accent-soft)]'
+                  ? 'text-[var(--bp-accent)] font-semibold bg-[var(--bp-accent-soft)]'
                   : 'text-[var(--bp-ink-muted)] hover:text-[var(--bp-accent)]',
               ]}
             >
-              {item.text.toLowerCase()}
+              {item.text}
             </a>
           </li>
         ))}
@@ -104,7 +104,7 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
         document.querySelectorAll('[data-toc-link-id]').forEach((el) => {
           const active = el.getAttribute('data-toc-link-id') === id;
           el.classList.toggle('text-[var(--bp-accent)]', active);
-          el.classList.toggle('font-medium', active);
+          el.classList.toggle('font-semibold', active);
           el.classList.toggle('bg-[var(--bp-accent-soft)]', active);
           el.classList.toggle('text-[var(--bp-ink-muted)]', !active);
         });

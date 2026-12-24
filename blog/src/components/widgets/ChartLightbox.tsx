@@ -87,7 +87,7 @@ export default function ChartLightbox({
             type="button"
             onClick={onClose}
             aria-label="Close lightbox"
-            className="ml-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[#e05a47] text-lg text-white hover:bg-[#c94a38]"
+            className="ml-2 flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--bp-accent)] text-lg text-white hover:bg-[var(--bp-accent-hover)] cursor-pointer"
           >×</button>
         </div>
       </div>

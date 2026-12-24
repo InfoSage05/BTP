@@ -12,7 +12,7 @@ const {
   src,
   caption,
   alt = caption,
-  figLabel = 'DIAGRAM',
+  figLabel = 'Diagram',
   title,
   wide = false,
 } = Astro.props;
@@ -22,11 +22,11 @@ const dialogId = `bp-diag-${Math.random().toString(36).slice(2, 10)}`;
 
 <figure class:list={['bp-figure not-prose', wide && 'bp-figure-wide']}>
   <div class="bp-figure-header">
-    <div class="flex items-center gap-2.5 min-w-0">
+    <div class="flex flex-wrap items-center gap-2.5 min-w-0">
       <span class="bp-figure-label">{figLabel}</span>
       {title && <span class="bp-figure-title">{title}</span>}
     </div>
-    <span class="bp-figure-badge">ANIMATED DIAGRAM</span>
+    <span class="bp-figure-badge">Animated diagram</span>
   </div>
 
   <button
@@ -40,12 +40,12 @@ const dialogId = `bp-diag-${Math.random().toString(36).slice(2, 10)}`;
       alt={alt}
       loading="lazy"
       decoding="async"
-      class="w-full h-auto block rounded-md"
+      class="w-full h-auto block rounded-lg"
     />
   </button>
 
   <figcaption class="bp-figure-caption">
-    <strong class="font-mono text-[11.5px] uppercase tracking-wide text-[var(--bp-ink)] mr-1.5">
+    <strong class="font-semibold text-[var(--bp-ink)] mr-1.5">
       {figLabel}.
     </strong>
     {caption}
@@ -53,18 +53,18 @@ const dialogId = `bp-diag-${Math.random().toString(36).slice(2, 10)}`;
 </figure>
 
 <dialog id={dialogId} class="bp-lightbox" aria-label={title || figLabel}>
-  <div class="relative flex max-h-[92vh] max-w-[94vw] flex-col overflow-hidden rounded-xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] shadow-2xl">
+  <div class="relative flex max-h-[92vh] max-w-[94vw] flex-col overflow-hidden rounded-2xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] shadow-2xl">
     <div class="bp-figure-header">
-      <div class="flex items-center gap-2.5 min-w-0">
+      <div class="flex flex-wrap items-center gap-2.5 min-w-0">
         <span class="bp-figure-label">{figLabel}</span>
         {title && <span class="bp-figure-title">{title}</span>}
       </div>
       <button
         type="button"
         data-close-dialog={dialogId}
-        class="rounded-md border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] px-2.5 py-0.5 font-mono text-xs text-[var(--bp-ink)] hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] cursor-pointer"
+        class="rounded-lg border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] px-3 py-1 text-xs font-medium text-[var(--bp-ink)] hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] cursor-pointer"
       >
-        close (esc)
+        Close (Esc)
       </button>
     </div>
     <div class="overflow-auto bg-[#fdfcfa] p-4 flex items-center justify-center">
