@@ -10,66 +10,81 @@ interface Props {
   description?: string;
   headings?: MarkdownHeading[];
   githubUrl?: string;
+  docId?: string;
 }
 
 const {
   title,
-  description = 'Interactive notes on physics-anchored critical heat flux prediction.',
+  description = 'Interactive thermal engineering notes on physics-anchored Critical Heat Flux prediction.',
   headings = [],
   githubUrl = 'https://github.com/InfoSage05/BTP',
+  docId = 'CHF · RESEARCH NOTEBOOK',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <title>{title}</title>
+    <title>{title} · ayushman paul</title>
 
     <script is:inline>
       (function () {
         try {
           const stored = localStorage.getItem('theme');
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
+          const theme = stored === 'dark' || (!stored && prefersDark) ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
         } catch {}
       })();
     </script>
   </head>
 
-  <body class="bg-white text-slate-900 dark:bg-[#0b1021] dark:text-[#e6ebf5] antialiased">
-    <div class="paper-grain-overlay" aria-hidden="true"></div>
-    <div class="starry-sky-overlay" aria-hidden="true">
-      <div class="starfield-layer starfield-layer-a"></div>
-      <div class="starfield-layer starfield-layer-b"></div>
+  <body class="font-sans antialiased">
+    <div class="reading-progress-track" aria-hidden="true">
+      <div id="reading-progress-bar" class="reading-progress-fill"></div>
     </div>
 
     <div id="top" class="relative z-10 min-h-screen flex flex-col">
-      <header class="w-full">
+      <header
+        class="sticky top-0 z-50 w-full border-b border-[var(--bp-border)] backdrop-blur-md"
+        style="background-color: var(--bp-nav-bg);"
+      >
         <nav
-          class="editorial-shell flex items-center justify-between py-6 font-mono text-[13px]"
+          class="editorial-shell flex h-14 items-center justify-between gap-4 font-mono text-[13px]"
           aria-label="Primary navigation"
         >
-          <a
-            href="https://infosage05.github.io/my-portfolio/"
-            class="tracking-tight text-slate-900 dark:text-slate-100 hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors font-medium"
-          >
-            ayushman paul
-          </a>
-          <div class="flex items-center gap-5 text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-3 min-w-0">
+            <a
+              href="https://infosage05.github.io/my-portfolio/"
+              class="group inline-flex items-center gap-2 font-semibold tracking-tight text-[var(--bp-ink)] hover:text-[var(--bp-accent)] transition-colors whitespace-nowrap"
+            >
+              <span
+                class="inline-block h-2 w-2 rounded-[1px] bg-[var(--bp-accent)] transition-transform group-hover:scale-125"
+                aria-hidden="true"
+              ></span>
+              <span>ayushman paul</span>
+            </a>
+            <span
+              class="hidden sm:inline-block h-3.5 w-px bg-[var(--bp-border-strong)]"
+              aria-hidden="true"
+            ></span>
+            <span class="hidden sm:inline-block text-[11px] uppercase tracking-widest text-[var(--bp-ink-subtle)] truncate">
+              {docId}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3.5 text-[var(--bp-ink-muted)]">
             <a
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors"
+              class="inline-flex items-center gap-1.5 rounded-md border border-[var(--bp-border)] bg-[var(--bp-surface)] px-2.5 py-1 text-xs hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] transition-colors"
             >
-              github
+              github ↗
             </a>
             <ThemeToggle />
           </div>
@@ -82,23 +97,48 @@ const {
         <slot />
       </main>
 
-      <footer class="editorial-shell mt-24 pb-16">
+      <footer class="editorial-shell mt-20 pb-14">
         <div class="editorial-grid">
           <div class="hidden xl:block" aria-hidden="true"></div>
-          <div class="border-t border-slate-200/80 dark:border-white/10 pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[15px]">
+          <div class="border-t border-[var(--bp-border-strong)] pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[14px]">
             <a
               href="#top"
-              class="font-mono text-[13px] text-[#e05a47] hover:text-[#c94735] transition-colors"
+              class="font-mono text-[12.5px] text-[var(--bp-accent)] hover:text-[var(--bp-accent-hover)] transition-colors"
             >
-              &larr; back to top
+              &uarr; back to top
             </a>
-            <p class="italic text-slate-500 dark:text-slate-400 m-0">
-              thanks for reading!
+            <p class="font-mono text-[12px] text-[var(--bp-ink-subtle)] m-0">
+              ayushman paul · physics-anchored chf research
             </p>
           </div>
           <div class="hidden xl:block" aria-hidden="true"></div>
         </div>
       </footer>
     </div>
+
+    <script is:inline>
+      (function () {
+        const bar = document.getElementById('reading-progress-bar');
+        if (!bar) return;
+        let raf = false;
+        function updateProgress() {
+          const max = document.documentElement.scrollHeight - window.innerHeight;
+          const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+          bar.style.width = pct.toFixed(2) + '%';
+          raf = false;
+        }
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!raf) {
+              raf = true;
+              window.requestAnimationFrame(updateProgress);
+            }
+          },
+          { passive: true }
+        );
+        updateProgress();
+      })();
+    </script>
   </body>
 </html>

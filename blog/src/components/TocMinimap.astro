@@ -25,12 +25,12 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
             class:list={[
               'toc-tick block h-[2px] rounded-full transition-all duration-200',
               item.depth === 2 ? 'w-4' : 'w-2.5',
-              idx === 0 ? 'bg-[#e05a47] !w-5' : 'bg-slate-300 dark:bg-slate-700',
+              idx === 0 ? 'bg-[var(--bp-accent)] !w-5' : 'bg-slate-300 dark:bg-slate-700',
             ]}
           />
           <span
             class:list={[
-              'toc-active-label max-w-[140px] truncate font-mono text-[10.5px] leading-none text-[#e05a47] transition-opacity duration-200',
+              'toc-active-label max-w-[148px] truncate font-mono text-[10.5px] leading-none text-[var(--bp-accent)] transition-opacity duration-200',
               idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none',
             ]}
           >
@@ -41,9 +41,9 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
     </div>
 
     <nav
-      class="pointer-events-none fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 -translate-x-2 w-64 max-h-[72vh] overflow-y-auto rounded-2xl border border-slate-200/80 bg-white/90 p-4 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100 dark:border-white/10 dark:bg-[#131a2e]/90"
+      class="pointer-events-none fixed left-4 xl:left-6 top-1/2 -translate-y-1/2 -translate-x-2 w-64 max-h-[72vh] overflow-y-auto rounded-xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] p-4 opacity-0 shadow-lg backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-x-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-x-0 group-focus-within:opacity-100"
     >
-      <div class="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+      <div class="mb-2.5 font-mono text-[10px] uppercase tracking-wider text-[var(--bp-ink-subtle)]">
         on this page
       </div>
       <ul class="space-y-1.5 list-none p-0 m-0">
@@ -55,8 +55,8 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
               class:list={[
                 'toc-link block rounded-md px-2 py-1 text-[12px] leading-snug transition-colors no-underline',
                 idx === 0
-                  ? 'text-[#e05a47] font-medium bg-[#e05a47]/10'
-                  : 'text-slate-600 hover:text-[#e05a47] dark:text-slate-300 dark:hover:text-[#e05a47]',
+                  ? 'text-[var(--bp-accent)] font-medium bg-[var(--bp-accent-soft)]'
+                  : 'text-[var(--bp-ink-muted)] hover:text-[var(--bp-accent)]',
               ]}
             >
               {item.text.toLowerCase()}
@@ -91,7 +91,7 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
           const tick = el.querySelector('.toc-tick');
           const label = el.querySelector('.toc-active-label');
           if (tick) {
-            tick.classList.toggle('bg-[#e05a47]', active);
+            tick.classList.toggle('bg-[var(--bp-accent)]', active);
             tick.classList.toggle('!w-5', active);
             tick.classList.toggle('bg-slate-300', !active);
             tick.classList.toggle('dark:bg-slate-700', !active);
@@ -103,11 +103,10 @@ const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
         });
         document.querySelectorAll('[data-toc-link-id]').forEach((el) => {
           const active = el.getAttribute('data-toc-link-id') === id;
-          el.classList.toggle('text-[#e05a47]', active);
+          el.classList.toggle('text-[var(--bp-accent)]', active);
           el.classList.toggle('font-medium', active);
-          el.classList.toggle('bg-[#e05a47]/10', active);
-          el.classList.toggle('text-slate-600', !active);
-          el.classList.toggle('dark:text-slate-300', !active);
+          el.classList.toggle('bg-[var(--bp-accent-soft)]', active);
+          el.classList.toggle('text-[var(--bp-ink-muted)]', !active);
         });
       }
 

@@ -1,107 +1,141 @@
 ---
 title: "teaching ml to respect boiling physics"
-subtitle: "Why standard machine learning collapses on unseen boiling data — and how a physics baseline, a trust leash, and honest error bars fix it."
-date: "2026-12-20"
+subtitle: "Why standard machine learning collapses on unseen boiling data, and how a physics baseline, a trust leash, and cross-dataset error bars fix it."
+date: "2026-12-24"
 author: "Ayushman Paul"
 repoUrl: "https://github.com/InfoSage05/BTP"
 ---
 
 import Sidenote from '../../components/Sidenote.astro';
 import Term from '../../components/Term';
+import DiagramFigure from '../../components/DiagramFigure.astro';
+import PlotFigure from '../../components/PlotFigure.astro';
 import ExtrapolationExplorer from '../../components/widgets/ExtrapolationExplorer';
 import PhysicsLeashSimulator from '../../components/widgets/PhysicsLeashSimulator';
 import CoverageMarginExplorer from '../../components/widgets/CoverageMarginExplorer';
-import BenchmarkCarousel from '../../components/widgets/BenchmarkCarousel';
-import DiagramFigure from '../../components/DiagramFigure.astro';
 
 {/* EDIT HERE: Add a quick personal hook about how you first got interested in boiling heat transfer and ML. */}
 
-Imagine boiling water in a metal pot on a stove. Turn the dial up slowly, and the bubbles get faster and better at carrying heat away. It feels like you could keep turning the heat up forever.
+Imagine boiling water in a metal pot on a stove. Turn the dial up slowly, and the bubbles form faster and carry heat away even more effectively. It feels like you could keep turning the heat up forever.
 
-Except you can't.
+Except you cannot.
 
-Push the heat flux too high, and the bubbles suddenly merge into a thin blanket of steam right against the hot metal. Steam is a terrible conductor of heat compared to liquid water. Almost instantly, the wall temperature spikes — sometimes hard enough to damage or melt the tube.
+Push the heat flux too high, and the bubbles suddenly merge into a thin blanket of steam right against the hot metal. Steam is a terrible conductor of heat compared to liquid water. Almost instantly, the wall temperature spikes, sometimes hard enough to damage or melt the tube.
 
-That cliff edge is called <Term client:idle term="CHF" definition="Critical Heat Flux: the maximum heat transfer rate before liquid can no longer keep a heated surface wet, triggering a sudden temperature spike." /> — the **Critical Heat Flux**. Predicting it accurately is a big deal if you design nuclear reactors, high-power electronics cooling, or industrial steam generators.
+That cliff edge is called <Term client:idle term="CHF" definition="Critical Heat Flux: the maximum heat transfer rate before liquid can no longer keep a heated surface wet, triggering a sudden temperature spike." />, the **Critical Heat Flux**. Predicting it accurately is essential when designing nuclear fuel cooling, high-power electronics cold plates, or industrial steam generators.
 
-For years, people have trained machine learning models on boiling datasets and celebrated `R² = 0.999`. In this post, I want to walk you through what happened when I stopped trusting random train/test splits, why pure ML blows up when you ask it about a new lab or a new fluid, and how I built a **5-layer physics-anchored model** that knows when to lean on physics and how wide to make its error bars.
+For years, papers have trained machine learning models on boiling databases and celebrated `R² = 0.999`. In this post, I walk through what happened when I stopped trusting random train/test splits, why pure ML blows up on a brand-new lab or fluid, and how I built a **5-layer physics-anchored model** that knows when to lean on physics and how wide to make its error bars.
 
-<DiagramFigure
-  src="/diagrams/hero-architecture-map.svg"
-  caption="The 5-layer physics-anchored architecture at a glance: dimensionless inputs, a zero-parameter physics baseline, a residual tree ensemble, a trust leash, and calibrated uncertainty intervals."
+<PlotFigure
+  src="/charts/graphical_abstract.gif"
+  figLabel="GRAPHICAL ABSTRACT"
+  title="Physics-Anchored CHF Prediction at a Glance"
+  caption="Animated overview of the full pipeline: five dimensionless groups strip away fluid names, Katto–Ohno supplies a zero-parameter physical baseline, ExtraTrees learns the log-ratio correction, a trust score clips extreme extrapolations, and pairwise cross-dataset calibration builds honest 90% intervals."
+  isGif={true}
+  wide={true}
 />
 
-## 1. the boiling cliff (in 60 seconds)
+## 1. the boiling crisis (in 60 seconds)
 
 {/* EDIT HERE: Add any lab intuition or mental picture you use to explain DNB vs Dryout. */}
 
 When liquid flows through a heated pipe, hitting the boiling crisis usually happens in one of two ways:
 
-- **Departure from Nucleate Boiling (<Term client:idle term="DNB" definition="A boiling crisis at low quality or subcooled conditions where dense bubbles coalesce into an insulating vapor film on the heated wall." />)**: happens when the bulk liquid is still mostly water, but the wall is so hot that bubbles crowd together and trap a vapor film right on the surface.
-- **<Term client:idle term="Dryout" definition="A boiling crisis at high vapor quality where the thin liquid film clinging to the pipe wall completely evaporates." />**: happens further downstream when there is already a lot of steam flowing down the center of the pipe, and the thin liquid film hugging the wall finally evaporates away.
+- **Departure from Nucleate Boiling (<Term client:idle term="DNB" definition="A boiling crisis at low quality or subcooled conditions where dense bubbles coalesce into an insulating vapor film on the heated wall." />):** common in pressurized water reactors (PWRs), where the bulk fluid is still mostly liquid, but bubbles crowd the wall so tightly that they merge into an insulating vapor film.
+- **<Term client:idle term="Dryout" definition="A boiling crisis at high vapor quality where the thin liquid film clinging to the pipe wall completely evaporates." />:** common in boiling water reactors (BWRs), where steam fills the core of the pipe and the thin liquid film hugging the wall evaporates completely.
 
 <DiagramFigure
   src="/diagrams/boiling-crisis-mechanism.svg"
-  caption="From safe nucleate boiling to an insulating vapor blanket: once steam separates the liquid from the metal, heat transfer collapses."
+  figLabel="FIG 1.1"
+  title="Safe Nucleate Boiling, DNB, and Dryout"
+  caption="Three flow-boiling states inside a heated pipe. Once steam separates the liquid from the metal wall, heat transfer drops by an order of magnitude or more."
+  wide={true}
 />
 
-Either way, if you're designing a cooling system, you don't just want a lucky guess at CHF — you want a model that **doesn't hallucinate** when a tube is shaped differently, when pressure climbs higher, or when you swap water for a refrigerant.<Sidenote id="1">In real thermal-hydraulics engineering, predicting the exact right average matters less than refusing to make a wildly dangerous over-prediction when conditions drift outside your training data.</Sidenote>
+Errors in CHF prediction hurt in both directions. An **under-prediction** forces engineers to run a plant below its true capacity for decades, wasting energy and money. An **over-prediction** is even worse: it promises a safety margin that does not exist, risking cladding damage or tube burnout.<Sidenote id="1">In thermal hydraulics, refusing to make a wildly dangerous over-prediction on an unfamiliar rig matters far more than squeezing an extra 0.002 out of a random-split R².</Sidenote>
 
 ## 2. the `R² = 0.999` trap
 
 {/* EDIT HERE: Mention what surprised you most when you first saw tree models drop from 0.999 to 0.434. */}
 
-If you want to benchmark CHF models, the classic starting point is the 2006 Groeneveld <Term client:idle term="LUT" definition="Lookup Table: a standardized 2006 reference table (Groeneveld et al.) summarizing critical heat flux in water-cooled vertical tubes across pressure, mass flux, and quality." />. After removing 504 placeholder `CHF = 0` rows at `x = 1.0`, you are left with **11,088 usable points** spanning pressure `P` from `0.1` to `21 MPa`, mass flux `G` from `0` to `8,000 kg/m²s`, and quality `x` from `-0.5` to `1.0`.
+Before touching messy multi-lab experiments, I ran a clean diagnostic on the **2006 Groeneveld <Term client:idle term="LUT" definition="Lookup Table: a standardized 2006 reference table (Groeneveld et al.) summarizing critical heat flux in water-cooled 8 mm vertical tubes across pressure, mass flux, and quality." />**. After removing `504` placeholder `CHF = 0` rows at quality `x = 1.0`, the table holds **11,088 usable rows** spanning pressure `P` from `0.1` to `21 MPa`, mass flux `G` from `0` to `8,000 kg/m²s`, and quality `x` from `-0.5` to `1.0`.
 
-When you do a standard **random 80/20 split** on this table, modern ML looks like magic: ExtraTrees, RandomForest, and XGBoost all hit **`R² = 0.999`**, MLP hits `0.981`, and degree-2 Ridge hits `0.847`.
+On a **random 80/20 split (Split A)**, tree ensembles look unstoppable: ExtraTrees, Random Forest, and XGBoost all reach **`R² = 0.999`**, MLP hits `0.981`, and degree-2 Ridge hits `0.847`.
 
-A random split is just a fancy connect-the-dots test. Every test point sits right next to training points from the exact same table. What happens when we actually ask the model to **extrapolate** — train on pressures `≤ 16 MPa`, and test on the **2,310 high-pressure points from `17–21 MPa`**?
+That random split only tests connect-the-dots interpolation. Every test point sits surrounded by neighbors from the exact same table. The real test is **Split C (high-pressure extrapolation)**: train on pressures `P ≤ 16 MPa`, and test on the **2,310 points from `17` to `21 MPa`**.
 
-- **ExtraTrees** collapses to `R² = 0.434` (<Term client:idle term="MAPE" definition="Mean Absolute Percentage Error: the average absolute difference between prediction and truth, expressed as a percentage of the true value." /> = `41.9%`)
-- **RandomForest** drops to `R² = 0.414`
-- **XGBoost** drops to `R² = 0.434`
-- **MLP** falls to `R² = 0.670`
-- **Ridge (degree-2)** beats every single tree model at `R² = 0.755`
-- **Plain grid interpolation** hits `R² = 0.842` (MAPE `20.8%`)
-- **Grid interpolation + neural correction** reaches `R² = 0.847` (MAPE `20.4%`)<Sidenote id="2">Plot twist: when we tuned a Physics-Informed Neural Network (PINN) on top of grid interpolation, the optimizer set the physics-penalty weights to <strong>0</strong>. The jump came from the baseline anchor, not the loss penalties.</Sidenote>
+| Model Family (2006 LUT) | Split A `R²` (Random) | Split C `R²` (`17–21 MPa`) | Split C <Term client:idle term="MAPE" definition="Mean Absolute Percentage Error: average absolute error expressed as a percentage of true CHF." /> | Within `±20%` (Split C) |
+| :--- | :---: | :---: | :---: | :---: |
+| Random Forest | `0.999` | `0.414` | `43.4%` | `39%` |
+| ExtraTrees | `0.999` | `0.434` | `41.9%` | `41%` |
+| XGBoost | `0.999` | `0.434` | `42.1%` | `41%` |
+| MLP (Neural Network) | `0.981` | `0.670` | `39.6%` | `42%` |
+| Ridge (Degree 2) | `0.847` | `0.755` | `35.8%` | `30%` |
+| Plain Grid Interpolation | `—` | `0.842` | `20.8%` | `62%` |
+| Grid Interpolation + Neural Correction | `—` | `0.847` | `20.4%` | `—` |
 
-Why did tree models fail so hard? Because decision trees **cannot extrapolate**. Beyond `16 MPa`, every leaf freezes at the last value it saw at `16 MPa` and outputs a flat line, while real CHF keeps dropping smoothly toward the critical pressure.
+Why did every tree ensemble collapse? Because decision trees cannot extrapolate slopes. Beyond `16 MPa`, every leaf freezes at the last value it saw at `16 MPa` and outputs a flat line, while true CHF keeps falling smoothly toward the critical pressure.<Sidenote id="2">When we tuned a Physics-Informed Neural Network (PINN) on top of grid interpolation, the optimizer set the physics-penalty weights to <strong>0</strong>. The real gain came from anchoring on the table, not from soft loss penalties.</Sidenote>
 
 <ExtrapolationExplorer client:visible />
 
-## 3. testing on the messy real world
-
-{/* EDIT HERE: Add a note about how long it took to clean and unify all 8 experimental datasets. */}
-
-A lookup table is neat and tidy. Real laboratory data is not. So I assembled **8 flow-boiling datasets** totaling **28,582 experimental records** across **3 fluids** (water, R-123, R-134a) and **5 geometries** (vertical tubes, horizontal tubes, annuli, plates, and helical coils):
-
-- **6 Core datasets (26,450 rows)**: NRC (`24,443`), KAERI uniform (`651`), KAERI non-uniform (`888`), Helical coil R-123 (`257`), Helical coil water (`156`), and Straight tube R-123 (`55`).
-- **2 Reported separately (2,132 rows)**: Zhao (`1,864` — mixed tubes, annuli, and plates) and Pioro R-134a (`268` — digitized from graphs, missing heated length).
-
-Notice how lopsided that is! NRC alone makes up **24,443** of the **26,450** core rows. If you evaluate with a random split, your score is mostly just "how well did I memorize NRC?"<Sidenote id="3">Across all 8 datasets, 12 different ML model families score a median <strong>R² = 0.96</strong> on random splits. The moment you hold out an entire experimental source, that median plunges to <strong>0.60</strong>.</Sidenote>
-
-To keep ourselves honest, we need stricter tests — especially <Term client:idle term="LODO" definition="Leave-One-Dataset-Out validation: train on all datasets except one, then evaluate on the completely unseen dataset." />, where an entire lab's dataset is locked in a vault during training and only opened at test time.
-
-<DiagramFigure
-  src="/diagrams/validation-protocols.svg"
-  caption="Four levels of honesty: from easy random splits (where memorization wins) to unseen sources, unseen datasets (LODO), and completely unseen fluids."
+<PlotFigure
+  src="/charts/repo/parity_plots_split_A_vs_C.png"
+  figLabel="FIG 2.1"
+  title="LUT Parity Plots: Split A (Random) vs. Split C (17–21 MPa)"
+  caption="On Split A, predictions hug the diagonal line tightly. On Split C, tree models peel away sharply as pressure moves past 16 MPa."
+  wide={true}
 />
 
-## 4. speaking the universe's language (no fluid names allowed)
+<PlotFigure
+  src="/charts/repo/split_C_slice_plot.png"
+  figLabel="FIG 2.2"
+  title="Pressure Slice Across the 16 MPa Training Boundary"
+  caption="Holding mass flux and quality fixed shows why trees fail: their predictions flatten into a horizontal shelf past 16 MPa while real CHF keeps dropping."
+/>
 
-{/* EDIT HERE: Add your intuition on why dimensionless groups help a model jump from water to refrigerants. */}
+<PlotFigure
+  src="/charts/pinn/pinn_vs_baselines_splitC.png"
+  figLabel="FIG 2.3"
+  title="PINN Penalties vs. Baselines on High-Pressure Extrapolation"
+  caption="Direct PINNs with Zuber and monotonicity penalties reached R² = 0.73 to 0.77, still behind plain grid interpolation (0.842). Anchoring on the grid reached 0.847 with penalty weights equal to zero."
+/>
 
-If you hand a model raw numbers like "water" and `10 MPa`, it memorizes water rules. Show it R-123 for the first time, and it is completely lost because R-123 boils at a totally different pressure and density.
+## 3. data engineering, bug hunting & 12 model families
 
-In **Layer 0**, we strip away the fluid's name completely. Using CoolProp saturation properties, we translate every operating condition into **5 dimensionless groups** $\pi$ — ratios where the units cancel out:
+{/* EDIT HERE: Share the most frustrating data-cleaning bug you caught while unifying the 8 labs. */}
 
-1. **Inverse Weber-like number** ($\sigma \rho_l / (G^2 L)$): surface tension holding the liquid together vs. flow inertia trying to tear it apart.
-2. **Density ratio** ($\rho_g / \rho_l$): how heavy the steam is compared to the liquid.
-3. **Length-to-diameter ratio** ($L / D$): how long and skinny the heated tube is.
-4. **Dimensionless inlet subcooling** ($\Delta h_{\text{in}} / h_{fg}$): how cold the incoming liquid is relative to the energy needed to boil it.
-5. **Reduced pressure** ($P / P_c$): how close the pressure is to the fluid's critical point.
+A lookup table is neat and smooth. Real laboratory measurements are messy. I compiled **8 flow-boiling datasets** totaling **28,582 records** across **3 fluids** (water, R-123, and R-134a) and **5 geometries** (vertical tubes, horizontal tubes, annuli, plates, and helical coils):
 
-Here is the exact feature-building code from `scripts/prof_tasks/physics_arms.py`:
+- **6 Core datasets (26,450 rows):** NRC (`24,443`, which is `85.5%` of the corpus), KAERI uniform (`651`), KAERI non-uniform (`888`), Helical coil R-123 (`257`), Helical coil water (`156`), and Straight tube R-123 (`55`).
+- **2 Reported separately (2,132 rows):** Zhao (`1,864` rows mixing tubes, annuli, and plates where a tube baseline does not physically fit) and Pioro R-134a (`268` rows digitized from published graphs with `5–10%` reading uncertainty and no reported heated length, so `1 m` had to be assumed).
+
+Simply merging CSV files does not give you safe training data. Writing strict unit assertions and physical-range checks caught real errors before a single model ran:
+
+1. **Silent unit mismatches:** KAERI pressure and heat flux were stored in `Pa` and `W/m²`, which would be off by `1,000×` if parsed as `kPa` and `kW/m²`.
+2. **Stray header rows:** An NRC export carried a text row of units directly beneath its column names.
+3. **Hidden default diameters:** Zhao records had at one stage carried a hard-coded `8 mm` diameter instead of their actual `1.0–37.5 mm` channel sizes.
+4. **Columns that leak the answer:** In KAERI and Hardik data, heater power divided by heated area reconstructs CHF with `R² = 0.99999`. All target-leaking columns and outlet critical quality were excluded so the model uses inlet conditions only.
+5. **No statistical outlier deletion:** Because CHF spans three orders of magnitude (`8 kW/m²` for R-134a to `28.8 MW/m²` for water), extreme points are real physics, not noise. Identical duplicate rows are kept on the same side of every split so test points never have twins in training.
+
+<DiagramFigure
+  src="/diagrams/data-engineering-pipeline.svg"
+  figLabel="FIG 3.1"
+  title="Data Engineering Pipeline (Report Sections 3.1 & 3.3)"
+  caption="How 28,582 raw experimental records pass through four fail-fast cleaning gates and CoolProp before entering the 5-dimensional dimensionless space."
+  wide={true}
+/>
+
+### Speaking One Dimensionless Language (No Fluid Names)
+
+If you give a model raw pressure and the fluid name `"water"`, it memorizes water rules and gets lost on R-123. Instead, I compute saturation properties from **CoolProp** and translate every row into **5 dimensionless groups** $\pi$ from the Katto–Ohno formulation, with **no fluid name column**:
+
+1. **Inverse Weber number** ($\sigma \rho_l / (G^2 L)$): surface tension holding liquid together against flow inertia.
+2. **Density ratio** ($\rho_g / \rho_l$): vapor density relative to liquid density.
+3. **Length-to-diameter ratio** ($L / D$): channel slenderness.
+4. **Dimensionless inlet subcooling** ($\Delta h_{\text{in}} / h_{fg}$): incoming liquid subcooling relative to latent heat.
+5. **Reduced pressure** ($P / P_c$): operating pressure relative to the fluid's critical pressure.
+
+Switching from raw physical units to these five groups cut error on unseen refrigerants by **10× to 32×** while keeping water accuracy unchanged (`R² = 0.851` vs. `0.849`). Here is the exact code from `scripts/prof_tasks/physics_arms.py`:
 
 ```python
 DIMLESS = ["Katto_We_inv", "rho_ratio_gl", "LtoD_dim", "dh_sub_star", "P_red"] # [!code ++]
@@ -113,26 +147,105 @@ df["dh_sub_star"]  = df["dh_sub"] / df["h_fg"] # [!code ++]
 df["P_red"]        = df["P_kPa"] * 1e3 / df["P_crit"] # [!code ++]
 ```
 
-Because the model never sees the fluid name, it is forced to learn patterns in *balances of forces* rather than memorizing "oh, this is water."<Sidenote id="4">That rule also caught a sneaky leak later: adding a "missing value" flag for water-only correlations accidentally revealed whether a row was water or refrigerant, hurting cross-fluid generalization.</Sidenote>
+To place standard algorithms on equal footing, I trained **12 ML model families** (linear, degree-2 Ridge, kNN, Random Forest, ExtraTrees, HistGradientBoosting, XGBoost, LightGBM, CatBoost, RBF SVR, 2-layer MLP, and Matérn Gaussian Process) across **961 total runs** on `ln(CHF)`. The best family per dataset hit a **median `R² = 0.96`** on random splits, then dropped to **`0.60`** when whole experimental sources were withheld. I also tested a **pretrained MLP and Transformer** trained on `300,000` LUT points extended with the Tanase diameter exponent: both reached about `0.95` on interpolation, but the Transformer took **30–40× longer to train** for a tiny **`0.006`** gain.<Sidenote id="3">Even with 12 distinct ML families and 961 runs, changing the algorithm alone never solved cross-lab generalization. The bottleneck was missing physics, not model size.</Sidenote>
 
-## 5. the 5-layer physics-anchored model & the trust leash
+<PlotFigure
+  src="/charts/manuscript/Figure_1.png"
+  figLabel="FIG 3.2"
+  title="Record Counts Across the Eight Flow-Boiling Datasets"
+  caption="Logarithmic breakdown of the 28,582 experimental records across water and refrigerant datasets. NRC accounts for 85.5% of the entire corpus."
+/>
 
-{/* EDIT HERE: Explain in your own words why predicting a log-ratio residual feels so much safer than predicting raw CHF. */}
+<PlotFigure
+  src="/charts/outline/fig1_parameter_coverage.png"
+  figLabel="FIG 3.3"
+  title="Operating Parameter Coverage Across Experimental Labs"
+  caption="Each laboratory occupies a distinct pocket in pressure, mass flux, and geometry space, showing why random splits mask real extrapolation gaps."
+/>
 
-Instead of asking ML to invent boiling physics from scratch, we split the job into five calm, well-behaved layers:
+<PlotFigure
+  src="/charts/prof_tasks/formulation_gap.png"
+  figLabel="FIG 3.4"
+  title="Formulation Gap Across Model Families"
+  caption="Comparing random-split scores against unseen-source evaluation shows how quickly unanchored ML loses accuracy once familiar lab signatures disappear."
+/>
 
-- **Layer 0 (Dimensionless physics)**: Compute the 5 $\pi$ ratios above.
-- **Layer 1 (Physics anchor)**: Compute the classic <Term client:idle term="Katto–Ohno" definition="A widely used 1984 correlation for predicting CHF in uniformly heated tubes across multiple fluids and pressures, with zero fitted parameters in our pipeline." /> (1984) baseline prediction $B$. It has **zero fitted constants** in our pipeline.
-- **Layer 2 (Residual ML)**: Train an <Term client:idle term="ExtraTrees" definition="Extremely Randomized Trees: an ensemble of decision trees that pick split thresholds randomly, making it fast, stable, and resistant to overfitting." /> regressor (`n_estimators=300`) not to predict raw CHF, but to predict the **log-ratio correction** $f(\pi) \approx \ln(q''_{\text{CHF}} / B)$.<Sidenote id="5">Working in log space means multiplicative errors behave cleanly: a prediction of <code>+0.2</code> always means "about 22% higher than Katto–Ohno," whether the baseline is 50 kW/m² or 5,000 kW/m².</Sidenote>
-- **Layer 3 (The Trust Leash)**: Measure how unfamiliar the test point is using three signals: $u_d$ (<Term client:idle term="Mahalanobis distance" definition="A scale-aware distance metric that accounts for correlations between features, telling you how far a new point sits from the center of the training cloud." /> in `log10` space), $u_s$ (disagreement across correlations), and $u_f$ (an unseen-fluid flag). Combine them into $t = 1 - \max(u_d, u_s, u_f) \in [0, 1]$. At $t = 1$, ML can correct Katto–Ohno by up to **10×**; at $t = 0$, the leash snaps tight to **1.5×**:
+## 4. the data splitting funnel & how we score honestly
 
-$$\hat{q}''_{\text{CHF}} = B \cdot \exp\!\Big(\text{clip}\big[f(\pi),\; -\ln c(t),\; \ln c(t)\big]\Big)$$
+{/* EDIT HERE: Add a short note on why you built automatic leak checks into your grouped splits. */}
 
-- **Layer 4 (Honest intervals)**: Wrap the prediction in a cross-dataset calibrated 90% interval.
+A random 80/20 split cannot tell you whether a model learned boiling physics or merely memorized the quirks of one laboratory. To test generalization honestly, I designed a **two-track validation funnel** (Report Section 3.6):
+
+- **Track 1 (2006 Groeneveld LUT, 3 splits):** Split A (`80/20` random interpolation), Split B (every fourth **interior pressure level** held out, with training pressures kept on both sides), and Split C (**high pressure `17–21 MPa`** held out for one-sided extrapolation).
+- **Track 2 (Experimental Corpus, 4 protocols):**
+  1. **Random 80/20 (10 seeds):** identical operating rows stay on the same side of the split.
+  2. **Unseen Source (up to 10 folds):** entire source publications, individual coils, or pressure bands withheld. Every grouped split runs automatic checks that reject single-row groups (which turn into random splits) and single-source-dominated groups.
+  3. **Unseen Dataset / <Term client:idle term="LODO" definition="Leave-One-Dataset-Out validation: train on seven datasets and evaluate on the completely withheld eighth dataset." /> (5 seeds):** train on seven datasets, test on the eighth locked in a vault.
+  4. **Unseen Fluid (3 seeds):** withhold all `312` R-123 rows or all `268` R-134a rows completely.
+
+<DiagramFigure
+  src="/diagrams/data-splitting-funnel.svg"
+  figLabel="FIG 4.1"
+  title="Two-Track Validation Funnel (Report Section 3.6)"
+  caption="Each step narrows what the model is allowed to see during training, moving from smooth table interpolation down to completely unseen fluids."
+  wide={true}
+/>
+
+### How to Read the Metrics (Report Section 3.7)
+
+Every model trains on `ln(CHF)` and converts predictions back to physical `kW/m²` before computing any score:
+
+- **`R²` (Coefficient of Determination):** `1.0` is perfect, `0.0` equals guessing the dataset mean, and a **negative `R²` is not a percentage**: it simply means squared prediction error exceeds the dataset's own variance (which happens fast when pure ML predicts water-like CHF for a refrigerant).
+- **`RMSE` and `MAE` (in `kW/m²`):** physical error size; `RMSE` penalizes huge outliers heavily.
+- **`MAPE` and `±10% / ±20% / ±30%` bands:** percentage error and the share of points landing inside engineer-friendly tolerance bands.
+- **Per-dataset, median, pooled, and Wilcoxon signed-rank test:** because NRC makes up `85.5%` of all rows, a pooled score alone hides mistakes on smaller labs. Reporting per-dataset scores, the unweighted **median** (each lab counted once), the **pooled** score, and a paired **Wilcoxon signed-rank test** keeps the evaluation fair.
+
+<PlotFigure
+  src="/charts/manuscript/Figure_3.png"
+  figLabel="FIG 4.2"
+  title="Accuracy Drop From Random Split to Grouped and LODO Evaluation"
+  caption="Mean fraction of predictions within ±10% of measured CHF across random 80/20 (10 seeds), grouped source splits, and leave-one-dataset-out (5 seeds)."
+  wide={true}
+/>
+
+<PlotFigure
+  src="/charts/outline/fig2_generalisation_gap.png"
+  figLabel="FIG 4.3"
+  title="The Generalization Gap Across Experimental Datasets"
+  caption="Comparing familiar in-dataset accuracy against unseen-dataset evaluation makes the optimism bias of random splits immediately visible."
+/>
+
+## 5. the 5-layer model hierarchy & trust leash
+
+{/* EDIT HERE: Explain in your own words why predicting a log-ratio residual feels safer than predicting raw CHF. */}
+
+Each layer of the final model (Report Section 3.4) was added because a simpler design failed in a measurable way:
+
+- **Layer 0 (Properties & Dimensionless Inputs):** Compute CoolProp saturation properties and the 5 dimensionless groups $\pi$ so water and refrigerants share one coordinate system.
+- **Layer 1 (Physical Baseline `B`):** Select the physical correlation with lowest median absolute log error on training rows only (valid on `≥ 90%` of rows). Because Biasi and the LUT require local quality and apply to water only, **<Term client:idle term="Katto–Ohno" definition="A classic 1984 dimensionless CHF correlation for uniformly heated tubes that applies across water and refrigerants with zero fitted constants in our pipeline." /> (1984)** is selected in every multi-fluid fit with **zero fitted parameters**.
+- **Layer 2 (Residual Correction):** Train an <Term client:idle term="ExtraTrees" definition="Extremely Randomized Trees: an ensemble of decision trees that chooses split thresholds randomly, making it fast, smooth, and resistant to overfitting." /> regressor (`300` trees) to predict the log-ratio deviation $f(\pi) \approx \ln(q''_{\text{CHF}} / B)$. When $f(\pi) = 0$, the model calmly returns the physics correlation.
+- **Layer 3 (Trust Score & Safety Leash):** Compute three unfamiliarity signals: $u_d$ (<Term client:idle term="Mahalanobis distance" definition="A correlation-aware distance in log10 dimensionless space measuring how far a query sits from the training cloud." /> scaled between the 50th and 95th training percentiles), $u_s$ (disagreement across physical correlations), and $u_f$ (`1` if the fluid was absent from training). Combine them as $t = 1 - \max(u_d, u_s, u_f) \in [0, 1]$ and clip the correction between **`×1.5`** (at $t = 0$) and **`×10`** (at $t = 1$):
+
+$$\hat{q}''_{\text{CHF}} = B \cdot \exp\!\Big(\text{clip}\big[f(\pi),\; -\ln c(t),\; \ln c(t)\big]\Big), \quad \ln c(t) = \ln 1.5 + t(\ln 10 - \ln 1.5)$$
+
+The pipeline also refuses physically impossible queries (zero mass flux, negative geometry, or unknown fluids) instead of silently extrapolating.<Sidenote id="4">Crucially, trust only limits how far ML can pull away from Katto–Ohno. It never switches to an unanchored model, because hard model routers failed badly under LODO.</Sidenote>
+
+- **Layer 4 (Prediction Intervals):** Wrap each point in a 90% interval calibrated on held-out datasets and widened when trust is low.
+
+<DiagramFigure
+  src="/diagrams/hero-architecture-map.svg"
+  figLabel="FIG 5.1"
+  title="5-Layer Physics-Anchored Hierarchy (Report Section 3.4)"
+  caption="Data flows from CoolProp dimensionless features through Katto–Ohno and ExtraTrees in parallel, merges inside the trust-scaled clip leash, and exits with calibrated 90% intervals."
+  wide={true}
+/>
 
 <DiagramFigure
   src="/diagrams/trust-leash-flow.svg"
-  caption="Every new point flows through the same safety net: physics sets the anchor, ML suggests a correction, and the trust leash clips anything that drifts too far from familiar data."
+  figLabel="FIG 5.2"
+  title="Trust Score and Clip Bound Mechanics"
+  caption="How Mahalanobis distance, correlation spread, and the unseen-fluid flag combine into a single trust score t that tightens the correction leash to ×1.5 on unfamiliar inputs."
+  wide={true}
 />
 
 Here is the core algorithm and hyperparameters from `scripts/prof_tasks/pipeline.py`:
@@ -161,19 +274,102 @@ cap = np.log(BOUND_MIN) + t * (np.log(BOUND_MAX) - np.log(BOUND_MIN)) # [!code +
 anchored = np.log(base) + np.clip(self.model_.predict(X), -cap, cap) # [!code ++]
 ```
 
-Try dragging the trust slider and the raw ML suggestion below to feel how the leash clamps crazy predictions back toward Katto–Ohno:
+<PlotFigure
+  src="/charts/manuscript/Figure_2.png"
+  figLabel="FIG 5.3"
+  title="Evaluated Prediction Pathway Schematic"
+  caption="Full prediction pathway from the manuscript showing the physics arms, residual learner, calibration slice, and trust-scaled correction bound."
+  wide={true}
+/>
+
+Drag the trust slider and raw ML suggestion below to feel how the leash clamps wild extrapolations back toward Katto–Ohno:
 
 <PhysicsLeashSimulator client:visible />
 
-## 6. why your error bars are probably lying
+## 6. prediction for unseen datasets: the LODO scoreboard
 
-{/* EDIT HERE: Add a quick note on why "90% interval" needs to mean 90% on a brand-new lab's data. */}
+{/* EDIT HERE: Share which unseen dataset result feels most rewarding to you. */}
 
-A popular way to add uncertainty bars is <Term client:idle term="Split-conformal" definition="A distribution-free method that uses held-out residuals to set a prediction interval width with a target coverage rate (like 90%), without assuming Gaussian noise." /> prediction: hold out a calibration slice, measure your errors, and grab the 90th-percentile error to draw your `±` band.
+The unseen-dataset (LODO) protocol is closest to real engineering deployment: the model is tested on a laboratory it has never seen (Report Section 4.6, averaged across 5 seeds).
 
-The problem? If that calibration slice comes from the **same training pool**, it only measures how big your errors are on *familiar* data. On completely unseen datasets, those "90%" intervals only cover **59%** of the true values!
+- **ML alone** collapses to a **median `R² = -1.09`** across the 6 core datasets. Because refrigerant CHF is much lower than water CHF, unanchored ML predicts water-like numbers and explodes to **`-376.3`** on Helical coil R-123 and **`-743.3`** on Straight tube R-123 (`0%` within `±20%`).
+- **Katto–Ohno alone** stays sensible at **median `R² = 0.628`** (`65%` within `±20%`), though it scatters noticeably on helical coils (`-0.161` water coils, `0.051` R-123 coils).
+- **Physics-Anchored (this work)** reaches **median `R² = 0.764`** (mean `0.763`, with **no core dataset below `0.449`**), **`75%` median within `±20%`**, and **`87%` median within `±30%`**. It improves on Katto–Ohno on **all 6 core datasets** (paired Wilcoxon `p = 0.031`).
+- **Pooled over all 26,450 core records** (each predicted while its own dataset was locked out): **`R² = 0.942`**, **`RMSE = 389 kW/m²`**, **`MAPE = 17.7%`**, **`77%` within `±20%`**, and **`90%` within `±30%`**.
 
-The fix in Layer 4 is simple and honest: **calibrate the quantile across held-out datasets**, not random rows (`fit_ood_quantile` in `scripts/prof_tasks/pipeline.py`):
+| Withheld Dataset | Katto–Ohno `R²` | ML Alone `R²` | Anchored `R²` (Final) | Final `±20%` | Final `RMSE` (`kW/m²`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| NRC | `0.926` | `0.387` | **`0.944`** | `78%` | `376` |
+| KAERI uniform | `0.620` | `0.816` | **`0.735`** | `82%` | `756` |
+| KAERI non-uniform | `0.797` | `0.841` | **`0.970`** | `78%` | `410` |
+| Helical coil R-123 | `0.051` | `-376.345` | **`0.449`** | `34%` | `59` |
+| Helical coil water | `-0.161` | `-2.571` | **`0.687`** | `56%` | `345` |
+| Straight tube R-123 | `0.636` | `-743.275` | **`0.793`** | `72%` | `34` |
+| **Median (core 6)** | `0.628` | `-1.092` | **`0.764`** | **`75%`** | **`361`** |
+| Zhao *(reported separately)* | `-0.344` | `-1.550` | **`-0.429`** | `14%` | `2371` |
+| Pioro R-134a *(reported separately)* | `-0.097` | `-595.218` | **`-0.065`** | `28%` | `97` |
+
+On the two harder datasets reported separately, Zhao (`-0.429`) mixes annuli and plates where a round-tube correlation is not a valid physical baseline, and Pioro (`-0.065`) is limited by digitized graph noise and an assumed `1 m` heated length. Even there, the anchored model stays within `0.1` of Katto–Ohno instead of blowing up to `-595`.
+
+<PlotFigure
+  src="/charts/manuscript/Figure_4.png"
+  figLabel="FIG 6.1"
+  title="Five-Seed Leave-One-Dataset-Out Performance Across All Datasets"
+  caption="Panel (a) shows mean R² with one standard deviation across five seeds; panel (b) shows the mean fraction of predictions within ±10% of measured CHF."
+  wide={true}
+/>
+
+<PlotFigure
+  src="/charts/outline/fig3_error_topography.png"
+  figLabel="FIG 6.2"
+  title="Error Topography Across Operating Regimes"
+  caption="Mapping where prediction errors concentrate across pressure, mass flux, and geometry helps pinpoint where physical baselines and data coverage thin out."
+/>
+
+## 7. what actually produces the gain? (ablation study)
+
+{/* EDIT HERE: Add a thought on how surprising it was that the choice of tree learner barely mattered once the physics anchor was in place. */}
+
+To separate what truly drives generalization from what is just window dressing, I ablated the anchor, the trust bound, the tree family, and the input features (Report Section 4.7):
+
+1. **The physics anchor does the heavy lifting (`p = 0.016`):** Adding Katto–Ohno to the exact same ExtraTrees learner jumps median core `R²` from **`-1.092` to `0.764`**.
+2. **The trust leash is a safety net, not an accuracy hack (`p = 0.24`):** Adding the clip bound leaves the core median unchanged (`0.764`), but pulls back the worst outliers on the hardest datasets: Zhao improves from **`-0.616` to `-0.429`**, and Pioro R-134a improves from **`-0.218` to `-0.065`**.
+3. **The choice of tree learner barely matters:** Swapping ExtraTrees (`0.763` across 3 seeds) for CatBoost (`0.770`), XGBoost (`0.767`), LightGBM (`0.755`), or Random Forest (`0.694`) shifts median core `R²` by **less than `0.1`**, with no statistically significant winner.
+4. **Geometry matters more than extra dimensionless numbers:** Adding Reynolds, Prandtl, Bond, Froude, diameter Weber, and viscosity ratios rescued unanchored ML (`-2.06` to `0.56` across all 8), yet slightly hurt the anchored model (`0.71` to `0.66`) because Katto–Ohno already encodes fluid scaling. Removing `L/D` dropped anchored `R²` to **`0.50`**, and removing all geometry dropped it to **`0.46`**.
+
+<PlotFigure
+  src="/charts/manuscript/Figure_5.png"
+  figLabel="FIG 7.1"
+  title="Baseline vs. Unbounded and Bounded Anchored Variants"
+  caption="Three-seed ablation showing that anchoring on Katto–Ohno produces the main leap in accuracy, while the trust bound protects difficult out-of-distribution cases."
+  wide={true}
+/>
+
+<PlotFigure
+  src="/charts/outline/fig4_seed_stability.png"
+  figLabel="FIG 7.2"
+  title="Seed Stability Across Repeated LODO Runs"
+  caption="Comparing run-to-run variance across random seeds confirms that the physics-anchored improvements are stable rather than lucky splits."
+/>
+
+## 8. explainability: which inputs does the model actually use?
+
+{/* EDIT HERE: Note how permutation importance makes the anchored model easier to defend to thermal-hydraulics reviewers. */}
+
+To look inside the black box (Report Section 4.8), I shuffled each dimensionless group one at a time on a random 20% test slice of the full corpus (`5` repeats) and measured how much `ln(CHF)` `R²` dropped. Both models look equally accurate on this random split (`R² = 0.971` anchored vs. `0.973` ML alone), yet they rely on the inputs in completely different ways:
+
+- **ML alone** crashes hard when you shuffle **`L/D` (drop of `1.47`)** or the **inverse Weber number (drop of `0.74`)**, because it has to rebuild the entire relationship between geometry, flow inertia, and boiling from scratch.
+- **The anchored model** drops by **less than `0.08` on every single group** (with the largest sensitivity on inlet subcooling), because Katto–Ohno already carries the dominant physical trend. The trees only learn a small, measurable residual on top.<Sidenote id="5">This is a huge win for engineering trust: instead of trusting an opaque 300-tree forest to invent boiling laws, Katto–Ohno explains the bulk of every prediction and ML accounts for a small, auditable correction.</Sidenote>
+
+## 9. honest error bars: why in-sample intervals lie
+
+{/* EDIT HERE: Add a quick reflection on why a 90% interval needs to mean 90% on a brand-new lab. */}
+
+A standard <Term client:idle term="Split-conformal" definition="A distribution-free uncertainty method that uses held-out residual quantiles to build prediction intervals without assuming Gaussian error." /> setup holds back 20% of training rows (at least 30), computes the 90th-percentile absolute log residual $q_{0.9}$, and sets the interval $[\hat{q}'' e^{-w}, \hat{q}'' e^{w}]$ with $w = q_{0.9}[1 + 2(1 - t)]$ (Report Section 3.5).
+
+The catch? Because that 20% slice comes from the **same labs as the training set**, its residuals are tiny (`×1.28` either side). On brand-new unseen datasets, those nominal "90%" intervals cover a median of only **59%** of true points across the 6 core datasets (`53%` across all 8)!
+
+The fix is **pairwise cross-dataset conformal calibration** (`fit_ood_quantile` in `scripts/prof_tasks/pipeline.py`). For a target dataset $d$ and every other dataset $e$, train a model without *both* $d$ and $e$, record its errors on $e$, and take the 90th percentile of those pooled unseen-lab errors (`28` extra fits for 8 datasets, repeated over 3 seeds). That guarantees $d$ never leaks into its own interval:
 
 ```python
 for held in names:
@@ -186,44 +382,55 @@ for held in names:
 return float(np.quantile(np.concatenate(res), 1 - alpha)) # [!code ++]
 ```
 
-When you do that cross-dataset calibration, median coverage on unseen datasets jumps from **59% to 92%** — and rises to **98%** when widened at low trust.<Sidenote id="6">In practice, 92% coverage on a brand-new dataset means the error bar actually does what the label on the box promises.</Sidenote>
+Switching to cross-dataset calibration lifts median core coverage from **59% to 92%** (growing typical half-width from `×1.28` to `×1.48`, upper/lower ratio `1.63` to `2.18`), and multiplying the half-width by $1 + (1 - t)$ at low trust raises coverage to **98%** (ratio `4.08`, Report Section 4.9). Zhao (`14% → 19% → 43%`) and Pioro (`35% → 47% → 75%`) still stay under-covered because no symmetric error bar can rescue a systematically biased baseline.
+
+<DiagramFigure
+  src="/diagrams/conformal-interval-flow.svg"
+  figLabel="FIG 9.1"
+  title="Naive In-Sample vs. Pairwise Cross-Dataset Calibration"
+  caption="Calibrating on familiar training rows understates real cross-lab error (59% coverage). Pairwise held-out calibration restores honest 92% coverage (98% with low-trust widening)."
+  wide={true}
+/>
+
+<PlotFigure
+  src="/charts/manuscript/Figure_6.png"
+  figLabel="FIG 9.2"
+  title="Empirical Coverage of Nominal 90% Prediction Intervals"
+  caption="Seed-0 interval audit comparing in-sample calibration, pairwise source-excluded calibration, and low-trust widening (1 + (1 − t)) against the dashed 90% target."
+  wide={true}
+/>
 
 <CoverageMarginExplorer client:visible />
 
-## 7. the scoreboard (does it actually work?)
+## 10. physical trends, unseen fluids & 5 things that didn't work
 
-{/* EDIT HERE: Share which single result on the R-123 or water reference case feels most rewarding to you. */}
+{/* EDIT HERE: Add any memorable debugging story from these five dead ends. */}
 
-On the **6 core datasets** under strict **Leave-One-Dataset-Out (LODO)** validation (averaged across 5 seeds):
+Before trusting any model, we checked smooth physical sweeps (Report Section 4.10). On a standard water reference point (`10 MPa`, `G = 2,000 kg/m²s`, `D = 8 mm`, `L = 1 m`, inlet `200 °C`), predicted CHF rises smoothly with mass flux and falls with inlet temperature and heated length. At the reference point, Katto–Ohno predicts **`3,085 kW/m²`** and the anchored model predicts **`2,892 kW/m²`** (a calm **`-6%`** adjustment).
 
-- **ML alone**: median `R² = -1.09` — worse than guessing the mean! It blew up to **`-376`** on the R-123 helical coil and **`-743`** on the straight R-123 tube.
-- **Katto–Ohno alone**: median `R² = 0.63` (`65%` within `±20%`).
-- **Physics-Anchored (this work)**: median `R² = 0.764` and **`0.942` pooled** across all **26,450** core records (`77%` within `±20%`, **`90%` within `±30%`**), beating Katto–Ohno on **all 6 core datasets** (`p = 0.031`).<Sidenote id="7">On a water reference point (<code>10 MPa</code>, <code>G = 2000 kg/m²s</code>, <code>D = 8 mm</code>, <code>L = 1 m</code>, inlet <code>200°C</code>), Katto–Ohno predicts <strong>3,085 kW/m²</strong> while our anchored model predicts <strong>2,892 kW/m²</strong> — a calm, sensible <strong>−6%</strong> correction.</Sidenote>
+When we withheld **all 312 R-123 rows** as a completely unseen fluid, every query received zero trust ($t = 0$) and the tightest `×1.5` leash. The anchored model still achieved **`R² = 0.46`** against **`0.15`** for Katto–Ohno, while pure ML exploded to **`-1,246`**.
 
-When we held out all **312 rows of R-123** as a completely unseen fluid, the anchored model scored **`R² = 0.46`**, beating Katto–Ohno (`0.15`) while pure ML exploded to **`-1246`**.
+<PlotFigure
+  src="/charts/outline/fig5_reliability_boundary.png"
+  figLabel="FIG 10.1"
+  title="Reliability Boundary Across Operating Conditions"
+  caption="Mapping prediction reliability against distance from training support shows where the trust leash tightens and uncertainty intervals widen."
+/>
 
-Flip through the repository charts below (click any chart to zoom):
+Finally, five promising ideas from Chapter 5 did **not** survive strict LODO testing, and each one shaped the final design:
 
-<BenchmarkCarousel client:visible />
+1. **PINN soft physics penalties:** On the LUT extrapolation test, the best tuned penalty weights were **`0`**. Anchoring on the baseline beat loss penalties cleanly.
+2. **Routing queries to specialist sub-models:** Two distance/fluid routers scored median `R² = 0.10` and `0.14` across all 8 datasets, worse than plain Katto–Ohno (`0.34`), because a single wrong routing flip can cost orders of magnitude in error.
+3. **Trust-weighted blending toward unanchored ML:** Blending back toward pure ML when trust looked high dropped straight-tube R-123 from **`R² = 0.79` to `-207`**. A new rig can sit inside the dimensionless cloud and still be unfamiliar.
+4. **Missing-value flags for water-only correlations:** Flagging where Biasi/LUT were undefined accidentally told the trees which rows were refrigerants, dropping Pioro R-134a from **`R² = 0.03` to `-0.89`**.
+5. **Pretrained Transformers:** Required **30–40× more compute** than a simple MLP for a negligible **`0.006`** interpolation gain.
 
-## 8. five things that *didn't* work
+## 11. wrapping up
 
-{/* EDIT HERE: Add any funny or frustrating debugging story from these dead ends. */}
+{/* EDIT HERE: Add a short note on what you want to explore next (new fluids, geometries, or deployment). */}
 
-Research papers often hide dead ends, even though they're the most useful part of the story.<Sidenote id="8">Testing your favorite ideas under strict LODO is humbling, fast, and saves you from shipping fragile hacks.</Sidenote>
+> **Do not ask machine learning to re-derive textbook boiling physics from scratch, and never trust a random split to tell you if your model works in a new lab.**
 
-1. **PINN physics penalties**: On the 2006 Groeneveld LUT extrapolation test, the best penalty weights were **`0`** — the gain came from anchoring on grid interpolation, not from the loss penalties.
-2. **Routing to specialist models**: A router picking between specialized sub-models gave median `R² = 0.10–0.14` across all 8 datasets — worse than plain Katto–Ohno (`0.34`).
-3. **Trust-weighted blending toward unanchored ML**: Letting the model blend back toward pure ML when trust looked high caused straight-tube R-123 to plunge from **`R² = 0.79` to `-207`**.
-4. **Missing-value flags for water-only correlations**: Flagging where water-only correlations were undefined accidentally leaked the fluid identity, dropping Pioro R-134a from **`R² = 0.03` to `-0.89`**.
-5. **Pretrained Transformers**: **30–40× costlier to train** than a simple MLP, with negligible accuracy gain.<Sidenote id="9">Simple, physics-grounded <code>ExtraTrees</code> on 5 good dimensionless features beat a giant sequence model by a mile on compute and safety.</Sidenote>
-
-## 9. wrapping up
-
-{/* EDIT HERE: Add a short note on what you want to explore next (new fluids, geometries, or deployment ideas). */}
-
-> **Don't ask machine learning to re-derive textbook physics from scratch, and never trust a random split to tell you if your model works in a new lab.**
-
-By translating conditions into 5 dimensionless numbers, anchoring on Katto–Ohno (1984), leashing the ML correction with a trust score, and calibrating intervals across *datasets* instead of random rows, we get a model that is both more accurate and way harder to break.<Sidenote id="10">All source code and experiment pipelines are available in the GitHub repo linked at the top of this page.</Sidenote>
+By translating operating conditions into 5 dimensionless numbers, anchoring on Katto–Ohno (1984), leashing residual corrections with a trust score, and calibrating intervals across genuinely unseen datasets, we get a CHF predictor that is accurate, auditable, and honest about what it does not know.<Sidenote id="6">Every experiment, data loader, and pipeline script is available in the GitHub repository linked at the top of this page.</Sidenote>
 
 All code and experiment pipelines are on GitHub at [github.com/InfoSage05/BTP](https://github.com/InfoSage05/BTP).

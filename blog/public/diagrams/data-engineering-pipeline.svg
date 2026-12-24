@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" width="900" height="540" role="img" aria-label="Data Engineering Pipeline from 8 raw lab sources through 4 cleaning gates and CoolProp to 5 dimensionless groups and 12 ML model families">
+  <defs>
+    <style>
+      text { font-family: 'Virgil', 'Excalifont', 'Segoe Print', 'Comic Neue', 'Bradley Hand', cursive, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 11.5px; fill: #475569; }
+      .node-label { font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .node-sub { font-size: 11px; fill: #334155; }
+      .note-blue { font-size: 11px; fill: #2563eb; }
+      .note-red { font-size: 11px; fill: #c84b31; }
+      .box-ink { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .box-ghost { fill: none; stroke: #1e293b; stroke-width: 1.5; opacity: 0.25; }
+      .arrow-line { fill: none; stroke: #1e293b; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <pattern id="hatch-teal" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#e6f7f5"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#0d9488" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-blue" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf2ff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#2563eb" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fef6e4"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#d97706" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-rose" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fdecec"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#e11d48" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-green" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf8ef"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#16a34a" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-purple" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f3edff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#7c3aed" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <path id="flow-1" d="M 200 226 C 216 226, 220 226, 240 226"/>
+    <path id="flow-2" d="M 464 185 C 482 185, 482 162, 502 162"/>
+    <path id="flow-3" d="M 594 208 C 594 226, 594 236, 594 252"/>
+    <path id="flow-4" d="M 686 298 C 702 298, 704 242, 720 242"/>
+  </defs>
+
+  <rect x="6" y="6" width="888" height="528" rx="18" fill="#fdfcfa" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g transform="translate(215, 22)">
+    <rect x="3" y="3" width="470" height="60" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="470" height="60" rx="14" fill="url(#hatch-blue)" stroke="#2563eb" stroke-width="2"/>
+    <text x="235" y="28" text-anchor="middle" class="title">Data Engineering Pipeline</text>
+    <text x="235" y="47" text-anchor="middle" class="subtitle">Sections 3.1 &amp; 3.3: messy lab files to leak-free dimensionless ML</text>
+  </g>
+
+  <g transform="translate(28, 128)">
+    <rect x="3" y="3" width="172" height="202" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="172" height="202" rx="14" fill="url(#hatch-teal)"/>
+    <rect x="0" y="0" width="172" height="202" rx="14" class="box-ink"/>
+    <text x="86" y="29" text-anchor="middle" class="node-label">8 Raw Lab Sources</text>
+    <text x="86" y="47" text-anchor="middle" class="node-sub">28,582 rows total</text>
+    <rect x="16" y="62" width="140" height="32" rx="9" fill="#fdfcfa" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="86" y="82" text-anchor="middle" class="node-sub">Water datasets</text>
+    <rect x="16" y="104" width="140" height="32" rx="9" fill="#fdfcfa" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="86" y="124" text-anchor="middle" class="node-sub">R-123 refrigerant</text>
+    <rect x="16" y="146" width="140" height="32" rx="9" fill="#fdfcfa" stroke="#0d9488" stroke-width="1.4"/>
+    <text x="86" y="166" text-anchor="middle" class="node-sub">R-134a refrigerant</text>
+  </g>
+  <text x="114" y="352" text-anchor="middle" class="note-red">mixed units, duplicates,</text>
+  <text x="114" y="366" text-anchor="middle" class="note-red">and leaky columns</text>
+
+  <rect x="228" y="104" width="246" height="278" rx="16" fill="none" stroke="#c84b31" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="351" y="123" text-anchor="middle" class="note-red">4 Cleaning Gates (fail-fast QA)</text>
+
+  <g transform="translate(242, 134)">
+    <rect x="2" y="2" width="218" height="48" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" class="box-ink"/>
+    <circle cx="16" cy="24" r="4.5" fill="#e11d48">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <text x="118" y="21" text-anchor="middle" class="node-label">1. Unit Assertions</text>
+    <text x="118" y="38" text-anchor="middle" class="node-sub">catches Pa / kPa bugs</text>
+  </g>
+
+  <g transform="translate(242, 194)">
+    <rect x="2" y="2" width="218" height="48" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" class="box-ink"/>
+    <circle cx="16" cy="24" r="4.5" fill="#e11d48">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="2.1s" begin="0.4s" repeatCount="indefinite"/>
+    </circle>
+    <text x="118" y="21" text-anchor="middle" class="node-label">2. Leak-Column Drop</text>
+    <text x="118" y="38" text-anchor="middle" class="node-sub">removes heater power etc.</text>
+  </g>
+
+  <g transform="translate(242, 254)">
+    <rect x="2" y="2" width="218" height="48" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" class="box-ink"/>
+    <circle cx="16" cy="24" r="4.5" fill="#d97706">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.1s" begin="0.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="118" y="21" text-anchor="middle" class="node-label">3. Duplicate Grouping</text>
+    <text x="118" y="38" text-anchor="middle" class="node-sub">keeps identical rows together</text>
+  </g>
+
+  <g transform="translate(242, 314)">
+    <rect x="2" y="2" width="218" height="48" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="218" height="48" rx="14" class="box-ink"/>
+    <circle cx="16" cy="24" r="4.5" fill="#d97706">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="2.1s" begin="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="118" y="21" text-anchor="middle" class="node-label">4. Saturated Inlet</text>
+    <text x="118" y="38" text-anchor="middle" class="node-sub">clean Δhin &amp; quality handling</text>
+  </g>
+
+  <g transform="translate(502, 118)">
+    <rect x="3" y="3" width="184" height="88" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="184" height="88" rx="14" fill="url(#hatch-blue)"/>
+    <rect x="0" y="0" width="184" height="88" rx="14" class="box-ink"/>
+    <text x="92" y="29" text-anchor="middle" class="node-label">CoolProp EOS</text>
+    <text x="92" y="49" text-anchor="middle" class="node-sub">Saturation properties</text>
+    <text x="92" y="68" text-anchor="middle" class="node-sub">ρl, ρg, σ, hfg, Pc</text>
+  </g>
+  <text x="594" y="108" text-anchor="middle" class="note-blue">standardized SI state</text>
+
+  <g transform="translate(502, 252)">
+    <rect x="3" y="3" width="184" height="104" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="184" height="104" rx="14" fill="url(#hatch-purple)"/>
+    <rect x="0" y="0" width="184" height="104" rx="14" class="box-ink"/>
+    <text x="92" y="27" text-anchor="middle" class="node-label">5 Dimensionless π</text>
+    <text x="92" y="49" text-anchor="middle" class="node-sub">π = (σρl/G²L, ρg/ρl,</text>
+    <text x="92" y="67" text-anchor="middle" class="node-sub">L/D, Δhin/hfg, P/Pc)</text>
+    <text x="92" y="88" text-anchor="middle" class="note-blue">scale-invariant vector</text>
+  </g>
+
+  <g transform="translate(720, 166)">
+    <rect x="3" y="3" width="152" height="156" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="152" height="156" rx="14" fill="url(#hatch-green)"/>
+    <rect x="0" y="0" width="152" height="156" rx="14" class="box-ink"/>
+    <text x="76" y="34" text-anchor="middle" class="node-label">12 ML Model</text>
+    <text x="76" y="52" text-anchor="middle" class="node-label">Families</text>
+    <text x="76" y="75" text-anchor="middle" class="node-sub">compared on the</text>
+    <text x="76" y="91" text-anchor="middle" class="node-sub">same π features</text>
+    <rect x="14" y="106" width="124" height="32" rx="10" fill="#fdecec" stroke="#c84b31" stroke-width="1.5"/>
+    <text x="76" y="126" text-anchor="middle" class="note-red">No fluid names!</text>
+  </g>
+  <text x="796" y="344" text-anchor="middle" class="note-blue">physics generalizes</text>
+  <text x="796" y="358" text-anchor="middle" class="note-blue">without ID shortcuts</text>
+
+  <use href="#flow-1" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <use href="#flow-2" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <use href="#flow-3" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <use href="#flow-4" class="arrow-line" marker-end="url(#arrow-open)"/>
+
+  <circle r="4.5" fill="#0d9488">
+    <animateMotion dur="1.8s" repeatCount="indefinite" path="M 200 226 C 216 226, 220 226, 240 226"/>
+  </circle>
+  <circle r="4.5" fill="#2563eb">
+    <animateMotion dur="2.0s" repeatCount="indefinite" begin="0.3s" path="M 464 185 C 482 185, 482 162, 502 162"/>
+  </circle>
+  <circle r="4.5" fill="#7c3aed">
+    <animateMotion dur="1.6s" repeatCount="indefinite" begin="0.6s" path="M 594 208 C 594 226, 594 236, 594 252"/>
+  </circle>
+  <circle r="4.5" fill="#16a34a">
+    <animateMotion dur="2.1s" repeatCount="indefinite" begin="0.9s" path="M 686 298 C 702 298, 704 242, 720 242"/>
+  </circle>
+
+  <line x1="36" y1="412" x2="864" y2="412" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="450" y="436" text-anchor="middle" class="node-label">Pipeline Undercurrents</text>
+
+  <g transform="translate(36, 448)">
+    <rect x="2" y="2" width="194" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" class="box-ink"/>
+    <text x="97" y="26" text-anchor="middle" class="node-label">SI Unit Lock</text>
+    <text x="97" y="44" text-anchor="middle" class="node-sub">strict physical bounds</text>
+  </g>
+  <g transform="translate(247, 448)">
+    <rect x="2" y="2" width="194" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" class="box-ink"/>
+    <text x="97" y="26" text-anchor="middle" class="node-label">Zero Leakage</text>
+    <text x="97" y="44" text-anchor="middle" class="node-sub">no target proxies allowed</text>
+  </g>
+  <g transform="translate(458, 448)">
+    <rect x="2" y="2" width="194" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" fill="url(#hatch-blue)"/>
+    <rect x="0" y="0" width="194" height="58" rx="12" class="box-ink"/>
+    <text x="97" y="26" text-anchor="middle" class="node-label">Exact Grouping</text>
+    <text x="97" y="44" text-anchor="middle" class="node-sub">no split twins across folds</text>
+  </g>
+  <g transform="translate(669, 448)">
+    <rect x="2" y="2" width="195" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="195" height="58" rx="12" fill="url(#hatch-teal)"/>
+    <rect x="0" y="0" width="195" height="58" rx="12" class="box-ink"/>
+    <text x="97.5" y="26" text-anchor="middle" class="node-label">Fluid-Agnostic π</text>
+    <text x="97.5" y="44" text-anchor="middle" class="node-sub">transfers to new coolants</text>
+  </g>
+</svg>

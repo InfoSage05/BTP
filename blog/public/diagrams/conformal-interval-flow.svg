@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" role="img" aria-label="Naive in-sample calibration versus pairwise cross-dataset conformal calibration">
+  <defs>
+    <style>
+      text { font-family: 'Virgil', 'Excalifont', 'Segoe Print', 'Comic Neue', 'Bradley Hand', cursive, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 11.5px; fill: #475569; }
+      .node-label { font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .node-sub { font-size: 11px; fill: #334155; }
+      .note-blue { font-size: 11px; fill: #2563eb; }
+      .note-red { font-size: 11px; fill: #c84b31; }
+      .box-ink { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .box-ghost { fill: none; stroke: #1e293b; stroke-width: 1.5; opacity: 0.25; }
+      .arrow-line { fill: none; stroke: #1e293b; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <pattern id="hatch-teal" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#e6f7f5"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#0d9488" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-blue" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf2ff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#2563eb" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fef6e4"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#d97706" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-rose" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fdecec"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#e11d48" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-green" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf8ef"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#16a34a" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-purple" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f3edff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#7c3aed" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="6" y="6" width="888" height="478" rx="18" fill="#fdfcfa" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <g transform="translate(175, 20)">
+    <rect x="3" y="3" width="550" height="58" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="550" height="58" rx="14" fill="url(#hatch-teal)" stroke="#0d9488" stroke-width="2"/>
+    <text x="275" y="27" text-anchor="middle" class="title">Honest 90% Prediction Intervals</text>
+    <text x="275" y="45" text-anchor="middle" class="subtitle">Sections 3.5 &amp; 4.9: why random-slice intervals under-cover on unseen labs</text>
+  </g>
+
+  <!-- TOP ROW: Naive In-Sample Calibration -->
+  <rect x="28" y="100" width="844" height="150" rx="16" fill="none" stroke="#c84b31" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="46" y="122" class="note-red">Naive Way: Calibrate on 20% random training slice</text>
+
+  <g transform="translate(46, 136)">
+    <rect x="2" y="2" width="214" height="92" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="214" height="92" rx="14" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="214" height="92" rx="14" class="box-ink"/>
+    <text x="107" y="28" text-anchor="middle" class="node-label">20% Familiar Slice</text>
+    <text x="107" y="49" text-anchor="middle" class="node-sub">Same labs as training</text>
+    <text x="107" y="68" text-anchor="middle" class="node-sub">tiny errors → narrow q0.9</text>
+  </g>
+
+  <g transform="translate(316, 136)">
+    <rect x="2" y="2" width="234" height="92" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="234" height="92" rx="14" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="234" height="92" rx="14" class="box-ink"/>
+    <text x="117" y="28" text-anchor="middle" class="node-label">Tested on New Lab d</text>
+    <text x="117" y="49" text-anchor="middle" class="node-sub">w = q0.9 [1 + 2(1 − t)]</text>
+    <text x="117" y="68" text-anchor="middle" class="note-red">band is way too tight (×1.28)</text>
+  </g>
+
+  <g transform="translate(606, 136)">
+    <rect x="2" y="2" width="246" height="92" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="246" height="92" rx="14" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="246" height="92" rx="14" class="box-ink"/>
+    <text x="123" y="30" text-anchor="middle" class="node-label">Result: 59% Covered</text>
+    <text x="123" y="51" text-anchor="middle" class="note-red">far below 90% target!</text>
+    <text x="123" y="71" text-anchor="middle" class="node-sub">upper/lower ratio: 1.63</text>
+  </g>
+
+  <path d="M 260 182 L 314 182" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 550 182 L 604 182" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <circle r="4.5" fill="#e11d48">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 260 182 L 314 182"/>
+  </circle>
+  <circle r="4.5" fill="#e11d48">
+    <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M 550 182 L 604 182"/>
+  </circle>
+
+  <!-- BOTTOM ROW: Pairwise Cross-Dataset Conformal -->
+  <rect x="28" y="274" width="844" height="184" rx="16" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="46" y="296" class="note-blue">Our Fix: Pairwise Cross-Dataset Split-Conformal Calibration</text>
+
+  <g transform="translate(46, 312)">
+    <rect x="2" y="2" width="214" height="120" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="214" height="120" rx="14" fill="url(#hatch-blue)"/>
+    <rect x="0" y="0" width="214" height="120" rx="14" class="box-ink"/>
+    <text x="107" y="28" text-anchor="middle" class="node-label">28 Pairwise Fits</text>
+    <text x="107" y="49" text-anchor="middle" class="node-sub">Exclude target d AND</text>
+    <text x="107" y="66" text-anchor="middle" class="node-sub">calibration lab e</text>
+    <text x="107" y="88" text-anchor="middle" class="note-blue">d never leaks into its</text>
+    <text x="107" y="104" text-anchor="middle" class="note-blue">own error bar!</text>
+  </g>
+
+  <g transform="translate(316, 312)">
+    <rect x="2" y="2" width="234" height="120" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="234" height="120" rx="14" fill="url(#hatch-purple)"/>
+    <rect x="0" y="0" width="234" height="120" rx="14" class="box-ink"/>
+    <text x="117" y="28" text-anchor="middle" class="node-label">Pooled OOD Quantile</text>
+    <text x="117" y="49" text-anchor="middle" class="node-sub">90th percentile of unseen-lab</text>
+    <text x="117" y="66" text-anchor="middle" class="node-sub">log residuals (3 seeds)</text>
+    <text x="117" y="90" text-anchor="middle" class="note-blue">Optional low-trust widening:</text>
+    <text x="117" y="106" text-anchor="middle" class="note-blue">multiply half-width by 1 + (1 − t)</text>
+  </g>
+
+  <g transform="translate(606, 312)">
+    <rect x="2" y="2" width="246" height="120" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="246" height="120" rx="14" fill="url(#hatch-green)"/>
+    <rect x="0" y="0" width="246" height="120" rx="14" class="box-ink"/>
+    <text x="123" y="30" text-anchor="middle" class="node-label">Result: 92% Covered</text>
+    <text x="123" y="50" text-anchor="middle" class="note-blue">98% with low-trust widening</text>
+    <text x="123" y="72" text-anchor="middle" class="node-sub">typical band: ×1.48 each side</text>
+    <text x="123" y="92" text-anchor="middle" class="node-sub">ratio: 2.18 (4.08 widened)</text>
+    <text x="123" y="110" text-anchor="middle" class="note-blue">honest on every core lab</text>
+  </g>
+
+  <path d="M 260 372 L 314 372" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 550 372 L 604 372" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <circle r="4.5" fill="#16a34a">
+    <animateMotion dur="2.0s" repeatCount="indefinite" path="M 260 372 L 314 372"/>
+  </circle>
+  <circle r="4.5" fill="#0d9488">
+    <animateMotion dur="2.0s" begin="0.8s" repeatCount="indefinite" path="M 550 372 L 604 372"/>
+  </circle>
+</svg>

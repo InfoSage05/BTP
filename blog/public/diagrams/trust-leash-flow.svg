@@ -1,80 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-label="Trust leash flow diagram">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-label="Trust score computation and clip leash mechanics">
   <defs>
-    <style><![CDATA[
-      :root {
-        --bg: #ffffff; --ink: #1e1e1e; --muted: #52525b; --border: #2b2b2b;
-        --red: #e05a47; --red-fill: #fde8e5; --blue: #2563eb; --blue-fill: #dbeafe;
-        --purple: #7c3aed; --purple-fill: #ede9fe; --green: #059669; --green-fill: #d1fae5;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #161a26; --ink: #f3f4f6; --muted: #9ca3af; --border: #cbd5e1;
-          --red: #f87171; --red-fill: #3d1f21; --blue: #60a5fa; --blue-fill: #1b2a44;
-          --purple: #a78bfa; --purple-fill: #2c2142; --green: #34d399; --green-fill: #15352b;
-        }
-      }
-      .sk { font-family: 'Excalifont', 'Comic Neue', 'Segoe Print', cursive, sans-serif; }
-      .mn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .card { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
-      .flow { stroke: var(--border); stroke-width: 2.2; fill: none; stroke-dasharray: 6 5; animation: mv 1.7s linear infinite; }
-      @keyframes mv { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
-    ]]></style>
-    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M1 1.5 L8.5 5 L1 8.5 L2.8 5 z" fill="var(--border)"/>
+    <style>
+      text { font-family: 'Virgil', 'Excalifont', 'Segoe Print', 'Comic Neue', 'Bradley Hand', cursive, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 11.5px; fill: #475569; }
+      .node-label { font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .node-sub { font-size: 11px; fill: #334155; }
+      .note-blue { font-size: 11px; fill: #2563eb; }
+      .note-red { font-size: 11px; fill: #c84b31; }
+      .box-ink { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .box-ghost { fill: none; stroke: #1e293b; stroke-width: 1.5; opacity: 0.25; }
+      .arrow-line { fill: none; stroke: #1e293b; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <pattern id="hatch-teal" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#e6f7f5"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#0d9488" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-blue" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf2ff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#2563eb" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fef6e4"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#d97706" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-rose" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fdecec"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#e11d48" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-green" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf8ef"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#16a34a" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-purple" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f3edff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#7c3aed" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
-  <rect x="8" y="8" width="904" height="364" rx="16" class="card"/>
-  <text x="36" y="44" class="sk" fill="var(--ink)" font-size="22" font-weight="700">Physics Sets the Scale, ML Fills the Details</text>
-  <text x="36" y="64" class="sk" fill="var(--muted)" font-size="13">Water 10 MPa reference case: G = 2000 kg/m²s, D = 8 mm, L = 1 m, T_in = 200 °C</text>
+  <rect x="6" y="6" width="888" height="468" rx="18" fill="#fdfcfa" stroke="#cbd5e1" stroke-width="1.5"/>
 
-  <!-- Top branch: Physics baseline -->
-  <g transform="translate(46,98)">
-    <rect width="270" height="84" rx="12" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.2"/>
-    <text x="135" y="28" text-anchor="middle" class="sk" fill="var(--blue)" font-size="15" font-weight="700">Senior Engineer: Katto–Ohno</text>
-    <text x="135" y="52" text-anchor="middle" class="mn" fill="var(--ink)" font-size="14" font-weight="700">B = 3,085 kW/m²</text>
-    <text x="135" y="70" text-anchor="middle" class="sk" fill="var(--muted)" font-size="11.5">handles units, pressure &amp; fluid physics</text>
+  <g transform="translate(195, 20)">
+    <rect x="3" y="3" width="510" height="58" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="510" height="58" rx="14" fill="url(#hatch-amber)" stroke="#d97706" stroke-width="2"/>
+    <text x="255" y="27" text-anchor="middle" class="title">How the Trust Leash Works</text>
+    <text x="255" y="45" text-anchor="middle" class="subtitle">Layer 3: limit ML corrections smoothly instead of risky model switching</text>
   </g>
 
-  <!-- Bottom branch: ML residual -->
-  <g transform="translate(46,214)">
-    <rect width="220" height="82" rx="12" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2.2"/>
-    <text x="110" y="28" text-anchor="middle" class="sk" fill="var(--purple)" font-size="14.5" font-weight="700">Junior: ExtraTrees</text>
-    <text x="110" y="52" text-anchor="middle" class="mn" fill="var(--ink)" font-size="13" font-weight="700">suggests: −6% (−0.065)</text>
-    <text x="110" y="70" text-anchor="middle" class="sk" fill="var(--muted)" font-size="11">learns ln(CHF / B) only</text>
+  <!-- 3 Uncertainty Signals -->
+  <rect x="28" y="102" width="236" height="248" rx="16" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="7 5"/>
+  <text x="146" y="122" text-anchor="middle" class="note-blue">3 Unfamiliarity Signals</text>
+
+  <g transform="translate(44, 134)">
+    <rect x="2" y="2" width="204" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" fill="url(#hatch-blue)"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" class="box-ink"/>
+    <text x="102" y="24" text-anchor="middle" class="node-label">u_d: Mahalanobis</text>
+    <text x="102" y="42" text-anchor="middle" class="node-sub">log10 distance in π space</text>
   </g>
 
-  <!-- Trust Leash Gate -->
-  <g transform="translate(320,204)">
-    <rect width="224" height="102" rx="12" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2.2"/>
-    <text x="112" y="24" text-anchor="middle" class="sk" fill="var(--red)" font-size="14.5" font-weight="700">Trust Leash Gate c(t)</text>
-    <text x="112" y="46" text-anchor="middle" class="mn" fill="var(--ink)" font-size="11.5">t = 1 → up to 10×</text>
-    <text x="112" y="62" text-anchor="middle" class="mn" fill="var(--ink)" font-size="11.5">t = 0 → max 1.5×</text>
-    <text x="112" y="86" text-anchor="middle" class="sk" fill="var(--muted)" font-size="10.5">signals: u_d · u_s · u_f</text>
+  <g transform="translate(44, 206)">
+    <rect x="2" y="2" width="204" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" fill="url(#hatch-purple)"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" class="box-ink"/>
+    <text x="102" y="24" text-anchor="middle" class="node-label">u_s: Baseline Spread</text>
+    <text x="102" y="42" text-anchor="middle" class="node-sub">disagreement across arms</text>
   </g>
 
-  <!-- Multiply node -->
-  <circle cx="614" cy="196" r="24" fill="var(--bg)" stroke="var(--border)" stroke-width="2.4"/>
-  <text x="614" y="204" text-anchor="middle" class="mn" fill="var(--ink)" font-size="24" font-weight="700">×</text>
-
-  <!-- Output box -->
-  <g transform="translate(678,136)">
-    <rect width="200" height="120" rx="14" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2.4"/>
-    <text x="100" y="30" text-anchor="middle" class="sk" fill="var(--green)" font-size="14" font-weight="700">Final Prediction</text>
-    <text x="100" y="62" text-anchor="middle" class="mn" fill="var(--ink)" font-size="20" font-weight="700">2,892</text>
-    <text x="100" y="80" text-anchor="middle" class="mn" fill="var(--muted)" font-size="11.5">kW/m²</text>
-    <text x="100" y="102" text-anchor="middle" class="sk" fill="var(--green)" font-size="11.5" font-weight="700">± 90% calibrated band</text>
+  <g transform="translate(44, 278)">
+    <rect x="2" y="2" width="204" height="58" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" fill="url(#hatch-rose)"/>
+    <rect x="0" y="0" width="204" height="58" rx="12" class="box-ink"/>
+    <text x="102" y="24" text-anchor="middle" class="node-label">u_f: Unseen Fluid</text>
+    <text x="102" y="42" text-anchor="middle" class="node-sub">1.0 if coolant not in train</text>
   </g>
 
-  <!-- Connectors -->
-  <path d="M316 140 C470 140, 520 176, 588 188" class="flow" marker-end="url(#a2)"/>
-  <path d="M266 255 L314 255" class="flow" marker-end="url(#a2)"/>
-  <path d="M544 255 C575 255, 588 236, 598 218" class="flow" marker-end="url(#a2)"/>
-  <path d="M638 196 L672 196" class="flow" marker-end="url(#a2)"/>
+  <!-- Trust Score Combiner -->
+  <g transform="translate(314, 168)">
+    <rect x="3" y="3" width="212" height="114" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="212" height="114" rx="14" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="212" height="114" rx="14" class="box-ink"/>
+    <text x="106" y="29" text-anchor="middle" class="node-label">Trust Score t ∈ [0, 1]</text>
+    <text x="106" y="54" text-anchor="middle" class="node-sub">t = 1 − max(u_d, u_s, u_f)</text>
+    <text x="106" y="76" text-anchor="middle" class="note-blue">p50 to p95 train scaling</text>
+    <text x="106" y="96" text-anchor="middle" class="note-red">worst signal wins</text>
+  </g>
 
-  <!-- Animated dots -->
-  <circle r="5" fill="var(--blue)"><animateMotion dur="2.2s" repeatCount="indefinite" path="M316 140 C470 140, 520 176, 588 188"/></circle>
-  <circle r="5" fill="var(--purple)"><animateMotion dur="1.4s" repeatCount="indefinite" path="M266 255 L314 255"/></circle>
-  <circle r="5" fill="var(--red)"><animateMotion dur="1.8s" begin="0.5s" repeatCount="indefinite" path="M544 255 C575 255, 588 236, 598 218"/></circle>
-  <circle r="5" fill="var(--green)"><animateMotion dur="1.2s" begin="0.9s" repeatCount="indefinite" path="M638 196 L672 196"/></circle>
+  <!-- Clip Bound Gate -->
+  <g transform="translate(578, 134)">
+    <rect x="3" y="3" width="290" height="184" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="290" height="184" rx="14" fill="url(#hatch-green)"/>
+    <rect x="0" y="0" width="290" height="184" rx="14" class="box-ink"/>
+    <text x="145" y="28" text-anchor="middle" class="node-label">Dynamic Clip Leash c(t)</text>
+    <text x="145" y="49" text-anchor="middle" class="node-sub">ln c(t) = ln(1.5) + t · (ln 10 − ln 1.5)</text>
+
+    <rect x="18" y="66" width="254" height="44" rx="10" fill="#fdfcfa" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="145" y="85" text-anchor="middle" class="node-label">t = 1 (Familiar lab)</text>
+    <text x="145" y="101" text-anchor="middle" class="note-blue">ML may adjust B up to ×10</text>
+
+    <rect x="18" y="122" width="254" height="44" rx="10" fill="#fdecec" stroke="#c84b31" stroke-width="1.5">
+      <animate attributeName="opacity" values="1;0.7;1" dur="2.2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="145" y="141" text-anchor="middle" class="node-label">t = 0 (New fluid / far regime)</text>
+    <text x="145" y="157" text-anchor="middle" class="note-red">Leash snaps tight to ×1.5 around B</text>
+  </g>
+
+  <!-- Guardrail Reject Box -->
+  <g transform="translate(150, 382)">
+    <rect x="2" y="2" width="600" height="60" rx="12" class="box-ghost"/>
+    <rect x="0" y="0" width="600" height="60" rx="12" fill="url(#hatch-rose)" stroke="#c84b31" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="300" y="26" text-anchor="middle" class="node-label">Hard Input Guardrail (No Silent Extrapolation)</text>
+    <text x="300" y="45" text-anchor="middle" class="note-red">Refuses G ≤ 0, negative D or L, or unknown fluids instead of guessing</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M 248 163 C 280 163, 282 204, 312 204" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 248 235 L 312 225" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 248 307 C 280 307, 282 248, 312 248" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 526 225 L 576 225" class="arrow-line" marker-end="url(#arrow-open)"/>
+
+  <circle r="4.5" fill="#2563eb">
+    <animateMotion dur="2.0s" repeatCount="indefinite" path="M 248 163 C 280 163, 282 204, 312 204"/>
+  </circle>
+  <circle r="4.5" fill="#7c3aed">
+    <animateMotion dur="2.0s" begin="0.4s" repeatCount="indefinite" path="M 248 235 L 312 225"/>
+  </circle>
+  <circle r="4.5" fill="#e11d48">
+    <animateMotion dur="2.0s" begin="0.8s" repeatCount="indefinite" path="M 248 307 C 280 307, 282 248, 312 248"/>
+  </circle>
+  <circle r="4.5" fill="#d97706">
+    <animateMotion dur="1.7s" begin="1.1s" repeatCount="indefinite" path="M 526 225 L 576 225"/>
+  </circle>
 </svg>

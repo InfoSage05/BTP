@@ -5,14 +5,14 @@
   type="button"
   data-theme-toggle
   aria-label="Toggle color theme"
-  class="group relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/70 text-slate-600 backdrop-blur-sm transition-all hover:border-[#e05a47]/40 hover:text-[#e05a47] dark:border-white/10 dark:bg-[#131a2e]/70 dark:text-slate-300 dark:hover:border-[#e05a47]/50 dark:hover:text-[#e05a47] cursor-pointer"
+  class="group relative inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--bp-border)] bg-[var(--bp-surface)] px-2.5 font-mono text-xs text-[var(--bp-ink-muted)] transition-colors hover:border-[var(--bp-accent)] hover:text-[var(--bp-accent)] cursor-pointer"
 >
   <svg
-    class="h-4 w-4 block dark:hidden"
+    class="h-3.5 w-3.5 block dark:hidden"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.8"
+    stroke-width="1.9"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
@@ -22,11 +22,11 @@
   </svg>
 
   <svg
-    class="h-4 w-4 hidden dark:block"
+    class="h-3.5 w-3.5 hidden dark:block"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.8"
+    stroke-width="1.9"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"
@@ -34,12 +34,8 @@
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
   </svg>
 
-  <span
-    class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-slate-200/80 bg-white/95 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600 opacity-0 shadow-sm backdrop-blur-sm transition-all duration-150 group-hover:translate-y-0.5 group-hover:opacity-100 dark:border-white/10 dark:bg-[#131a2e]/95 dark:text-slate-300"
-  >
-    <span class="inline dark:hidden">sunlight</span>
-    <span class="hidden dark:inline">moonlight</span>
-  </span>
+  <span class="inline dark:hidden">blueprint</span>
+  <span class="hidden dark:inline">obsidian</span>
 </button>
 
 <script is:inline>
@@ -47,9 +43,11 @@
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextDark = !document.documentElement.classList.contains('dark');
+        const nextTheme = nextDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = nextTheme;
         document.documentElement.classList.toggle('dark', nextDark);
         try {
-          localStorage.setItem('theme', nextDark ? 'dark' : 'light');
+          localStorage.setItem('theme', nextTheme);
         } catch {}
       });
     });

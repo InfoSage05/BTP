@@ -18,22 +18,35 @@ const { title, subtitle, date, author, repoUrl } = entry.data;
 
       <div class="min-w-0">
         <article class="prose prose-editorial max-w-none min-w-0">
-          <header class="not-prose mb-12 text-center">
-            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight lowercase text-slate-900 dark:text-white leading-[1.08]">
+          <header
+            class="not-prose mb-10 rounded-xl border border-[var(--bp-border-strong)] bg-[var(--bp-surface)] p-6 sm:p-8"
+            style="box-shadow: var(--bp-shadow-card);"
+          >
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--bp-border)] pb-3 font-mono text-[11px] uppercase tracking-wider text-[var(--bp-ink-subtle)]">
+              <span class="inline-flex items-center gap-2 font-semibold text-[var(--bp-accent)]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--bp-accent)]"></span>
+                Thermal Engineering Research Note
+              </span>
+              <span>{date}</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--bp-ink)] leading-[1.12] m-0">
               {title}
             </h1>
-            <p class="mt-4 text-[17px] sm:text-[18.5px] leading-relaxed text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+
+            <p class="mt-3.5 text-[16.5px] sm:text-[17.5px] leading-relaxed text-[var(--bp-ink-muted)] mb-0">
               {subtitle}
             </p>
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono text-[12px] text-slate-500 dark:text-slate-400">
+
+            <div class="mt-5 flex flex-wrap items-center gap-3 font-mono text-[12px] text-[var(--bp-ink-subtle)]">
               <a
                 href="https://infosage05.github.io/my-portfolio/"
-                class="text-slate-700 dark:text-slate-300 hover:text-[#e05a47] dark:hover:text-[#e05a47] transition-colors"
+                class="font-medium text-[var(--bp-ink)] hover:text-[var(--bp-accent)] transition-colors"
               >
                 {author.toLowerCase()}
               </a>
               <span aria-hidden="true">·</span>
-              <span>{date}</span>
+              <span>8 datasets · 28,582 records</span>
               {repoUrl && (
                 <>
                   <span aria-hidden="true">·</span>
@@ -41,7 +54,7 @@ const { title, subtitle, date, author, repoUrl } = entry.data;
                     href={repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-[#e05a47] hover:underline"
+                    class="text-[var(--bp-accent)] hover:underline"
                   >
                     github repo ↗
                   </a>

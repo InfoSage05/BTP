@@ -1,127 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="Physics-Anchored CHF 5-Layer Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="Five-layer physics-anchored CHF model hierarchy">
   <defs>
-    <style><![CDATA[
-      :root {
-        --bg: #ffffff; --bg-sub: #fafaf8; --ink: #1e1e1e; --muted: #52525b; --border: #2b2b2b;
-        --red: #e05a47; --red-fill: #fde8e5; --blue: #2563eb; --blue-fill: #dbeafe;
-        --purple: #7c3aed; --purple-fill: #ede9fe; --green: #059669; --green-fill: #d1fae5;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #161a26; --bg-sub: #1e2436; --ink: #f3f4f6; --muted: #9ca3af; --border: #cbd5e1;
-          --red: #f87171; --red-fill: #3d1f21; --blue: #60a5fa; --blue-fill: #1b2a44;
-          --purple: #a78bfa; --purple-fill: #2c2142; --green: #34d399; --green-fill: #15352b;
-        }
-      }
-      .sk { font-family: 'Excalifont', 'Comic Neue', 'Segoe Print', cursive, sans-serif; }
-      .mn { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .card { fill: var(--bg); stroke: var(--border); stroke-width: 1.5; }
-      .title { fill: var(--ink); font-size: 23px; font-weight: 700; }
-      .sub { fill: var(--muted); font-size: 13px; }
-      .bt { fill: var(--ink); font-size: 15px; font-weight: 700; }
-      .bl { fill: var(--ink); font-size: 12px; }
-      .bm { fill: var(--muted); font-size: 11px; }
-      .flow { stroke: var(--border); stroke-width: 2.2; fill: none; stroke-linecap: round; }
-      .dash { stroke-dasharray: 7 6; animation: mv 1.8s linear infinite; }
-      @keyframes mv { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
-    ]]></style>
-    <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M1 1.5 L8.5 5 L1 8.5 L2.8 5 z" fill="var(--border)"/>
+    <style>
+      text { font-family: 'Virgil', 'Excalifont', 'Segoe Print', 'Comic Neue', 'Bradley Hand', cursive, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-size: 11.5px; fill: #475569; }
+      .node-label { font-size: 13.5px; font-weight: 700; fill: #1e293b; }
+      .node-sub { font-size: 11px; fill: #334155; }
+      .note-blue { font-size: 11px; fill: #2563eb; }
+      .note-red { font-size: 11px; fill: #c84b31; }
+      .box-ink { fill: none; stroke: #1e293b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+      .box-ghost { fill: none; stroke: #1e293b; stroke-width: 1.5; opacity: 0.25; }
+      .arrow-line { fill: none; stroke: #1e293b; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+
+    <pattern id="hatch-teal" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#e6f7f5"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#0d9488" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-blue" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf2ff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#2563eb" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-amber" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fef6e4"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#d97706" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-rose" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#fdecec"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#e11d48" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-green" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#eaf8ef"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#16a34a" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+    <pattern id="hatch-purple" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#f3edff"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#7c3aed" stroke-width="1.2" opacity="0.32"/>
+    </pattern>
+
+    <marker id="arrow-open" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 2 2 L 10 6 L 2 10" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
   </defs>
 
-  <rect x="8" y="8" width="944" height="484" rx="16" class="card"/>
-  <text x="36" y="46" class="sk title">Physics-Anchored CHF Architecture (5 Layers)</text>
-  <text x="36" y="67" class="sk sub">Physics sets the scale · ML learns only the residual · Trust leash blocks wild extrapolation</text>
+  <rect x="6" y="6" width="888" height="488" rx="18" fill="#fdfcfa" stroke="#cbd5e1" stroke-width="1.5"/>
 
-  <rect x="36" y="84" width="888" height="32" rx="9" fill="var(--bg-sub)" stroke="var(--muted)" stroke-opacity="0.4" stroke-dasharray="5 4"/>
-  <circle cx="60" cy="100" r="5.5" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2"/>
-  <text x="73" y="104" class="sk bl">blue = physics</text>
-  <circle cx="205" cy="100" r="5.5" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2"/>
-  <text x="218" y="104" class="sk bl">purple = ML residual</text>
-  <circle cx="385" cy="100" r="5.5" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2"/>
-  <text x="398" y="104" class="sk bl">red = trust bound guard</text>
-  <circle cx="595" cy="100" r="5.5" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2"/>
-  <text x="608" y="104" class="sk bl">green = calibrated 90% interval</text>
+  <g transform="translate(185, 22)">
+    <rect x="3" y="3" width="530" height="58" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="530" height="58" rx="14" fill="url(#hatch-blue)" stroke="#2563eb" stroke-width="2"/>
+    <text x="265" y="27" text-anchor="middle" class="title">5-Layer Physics-Anchored Hierarchy</text>
+    <text x="265" y="45" text-anchor="middle" class="subtitle">Section 3.4: each layer exists because a simpler design failed</text>
+  </g>
 
   <!-- Layer 0 -->
-  <g transform="translate(42,146)">
-    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.3"/>
-    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--blue)"/>
-    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 0</text>
-    <text x="90" y="26" class="sk bt">Fluid-Agnostic π</text>
-    <rect x="16" y="42" width="228" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.4"/>
-    <text x="130" y="60" text-anchor="middle" class="mn bl">Raw: P, G, D, L, T_in</text>
-    <text x="130" y="81" text-anchor="middle" class="sk bm">↓ CoolProp saturation properties</text>
-    <rect x="16" y="88" width="228" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.5"/>
-    <text x="130" y="106" text-anchor="middle" class="mn bl">5 groups π (no fluid name!)</text>
+  <g transform="translate(30, 128)">
+    <rect x="3" y="3" width="150" height="118" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="150" height="118" rx="14" fill="url(#hatch-teal)"/>
+    <rect x="0" y="0" width="150" height="118" rx="14" class="box-ink"/>
+    <text x="75" y="24" text-anchor="middle" class="note-blue">LAYER 0</text>
+    <text x="75" y="44" text-anchor="middle" class="node-label">Properties &amp; π</text>
+    <text x="75" y="66" text-anchor="middle" class="node-sub">CoolProp EOS</text>
+    <text x="75" y="83" text-anchor="middle" class="node-sub">5 dimensionless</text>
+    <text x="75" y="99" text-anchor="middle" class="node-sub">groups (no fluid ID)</text>
   </g>
 
-  <!-- Layer 1 -->
-  <g transform="translate(348,146)">
-    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--blue-fill)" stroke="var(--blue)" stroke-width="2.3"/>
-    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--blue)"/>
-    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 1</text>
-    <text x="90" y="26" class="sk bt">Physics Backbone</text>
-    <text x="130" y="56" text-anchor="middle" class="sk bt">Katto–Ohno (1984)</text>
-    <rect x="24" y="68" width="212" height="28" rx="6" fill="var(--bg)" stroke="var(--blue)" stroke-width="1.4"/>
-    <text x="130" y="86" text-anchor="middle" class="mn bl">B = B(π)  [kW/m²]</text>
-    <text x="130" y="114" text-anchor="middle" class="sk bm">zero fitted parameters</text>
+  <!-- Layer 1 (Top branch: Physics Anchor) -->
+  <g transform="translate(226, 108)">
+    <rect x="3" y="3" width="186" height="92" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="186" height="92" rx="14" fill="url(#hatch-blue)"/>
+    <rect x="0" y="0" width="186" height="92" rx="14" class="box-ink"/>
+    <text x="93" y="23" text-anchor="middle" class="note-blue">LAYER 1 · ANCHOR</text>
+    <text x="93" y="44" text-anchor="middle" class="node-label">Katto–Ohno (1984)</text>
+    <text x="93" y="64" text-anchor="middle" class="node-sub">Physical baseline B</text>
+    <text x="93" y="80" text-anchor="middle" class="note-blue">0 fitted parameters</text>
   </g>
 
-  <!-- Layer 2 -->
-  <g transform="translate(654,146)">
-    <path d="M4 2 Q132 -1 258 3 Q262 66 257 128 Q130 132 3 127 Q-2 64 4 2 Z" fill="var(--purple-fill)" stroke="var(--purple)" stroke-width="2.3"/>
-    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--purple)"/>
-    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 2</text>
-    <text x="90" y="26" class="sk bt">Residual Learner</text>
-    <text x="130" y="56" text-anchor="middle" class="sk bt">ExtraTrees (300 trees)</text>
-    <rect x="22" y="68" width="216" height="28" rx="6" fill="var(--bg)" stroke="var(--purple)" stroke-width="1.4"/>
-    <text x="130" y="86" text-anchor="middle" class="mn bl">f(π) ≈ ln(CHF / B)</text>
-    <text x="130" y="114" text-anchor="middle" class="sk bm">learns only what physics misses</text>
+  <!-- Layer 2 (Bottom branch: Residual ML) -->
+  <g transform="translate(226, 226)">
+    <rect x="3" y="3" width="186" height="94" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="186" height="94" rx="14" fill="url(#hatch-purple)"/>
+    <rect x="0" y="0" width="186" height="94" rx="14" class="box-ink"/>
+    <text x="93" y="23" text-anchor="middle" class="note-blue">LAYER 2 · RESIDUAL</text>
+    <text x="93" y="44" text-anchor="middle" class="node-label">ExtraTrees (300)</text>
+    <text x="93" y="64" text-anchor="middle" class="node-sub">Learns f(π) ≈ ln(CHF/B)</text>
+    <text x="93" y="80" text-anchor="middle" class="note-blue">corrects what physics misses</text>
   </g>
 
-  <!-- Layer 3 -->
-  <g transform="translate(96,332)">
-    <path d="M4 2 Q178 -1 352 3 Q356 64 351 124 Q176 128 3 123 Q-2 62 4 2 Z" fill="var(--red-fill)" stroke="var(--red)" stroke-width="2.3"/>
-    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--red)"/>
-    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 3</text>
-    <text x="90" y="26" class="sk bt">Trust Score &amp; Leash Guard</text>
-    <rect x="18" y="42" width="318" height="28" rx="6" fill="var(--bg)" stroke="var(--red)" stroke-width="1.4"/>
-    <text x="177" y="60" text-anchor="middle" class="mn bl">t ∈ [0,1] → c(t) ∈ [1.5×, 10×] clips f(π)</text>
-    <text x="177" y="92" text-anchor="middle" class="sk bl">Mahalanobis u_d · corr spread u_s · unseen fluid u_f</text>
-    <text x="177" y="110" text-anchor="middle" class="sk bm">unfamiliar input? snaps tightly back toward B</text>
+  <!-- Layer 3 (Trust Leash) -->
+  <g transform="translate(466, 152)">
+    <rect x="3" y="3" width="192" height="120" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="192" height="120" rx="14" fill="url(#hatch-amber)"/>
+    <rect x="0" y="0" width="192" height="120" rx="14" class="box-ink"/>
+    <text x="96" y="23" text-anchor="middle" class="note-red">LAYER 3 · SAFETY LEASH</text>
+    <text x="96" y="44" text-anchor="middle" class="node-label">Trust-Scaled Clip</text>
+    <text x="96" y="65" text-anchor="middle" class="node-sub">t = 1 − max(ud, us, uf)</text>
+    <text x="96" y="83" text-anchor="middle" class="node-sub">Cap: ×1.5 (t=0) to ×10 (t=1)</text>
+    <text x="96" y="102" text-anchor="middle" class="note-red">blocks impossible queries</text>
   </g>
 
-  <!-- Layer 4 -->
-  <g transform="translate(514,332)">
-    <path d="M4 2 Q180 -1 360 3 Q364 64 359 124 Q178 128 3 123 Q-2 62 4 2 Z" fill="var(--green-fill)" stroke="var(--green)" stroke-width="2.3"/>
-    <rect x="14" y="12" width="66" height="19" rx="5" fill="var(--green)"/>
-    <text x="47" y="25" text-anchor="middle" fill="#fff" class="mn" font-size="10.5" font-weight="700">LAYER 4</text>
-    <text x="90" y="26" class="sk bt">Conformal 90% Interval</text>
-    <rect x="18" y="42" width="326" height="28" rx="6" fill="var(--bg)" stroke="var(--green)" stroke-width="1.5"/>
-    <text x="181" y="60" text-anchor="middle" class="mn bl">CHF = B · exp(clip(f(π))) ± q₉₀</text>
-    <text x="181" y="92" text-anchor="middle" class="sk bt" style="fill: var(--green); font-size: 14px;">Unseen coverage: 59% → 92%</text>
-    <text x="181" y="110" text-anchor="middle" class="sk bm">calibrated across held-out datasets (LODO)</text>
+  <!-- Layer 4 (Intervals) -->
+  <g transform="translate(706, 152)">
+    <rect x="3" y="3" width="164" height="120" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="164" height="120" rx="14" fill="url(#hatch-green)"/>
+    <rect x="0" y="0" width="164" height="120" rx="14" class="box-ink"/>
+    <text x="82" y="23" text-anchor="middle" class="note-blue">LAYER 4 · HONESTY</text>
+    <text x="82" y="44" text-anchor="middle" class="node-label">90% Interval</text>
+    <text x="82" y="65" text-anchor="middle" class="node-sub">Pairwise cross-dataset</text>
+    <text x="82" y="82" text-anchor="middle" class="node-sub">conformal quantile</text>
+    <text x="82" y="101" text-anchor="middle" class="note-blue">widens at low trust</text>
   </g>
 
   <!-- Arrows -->
-  <path d="M304 211 L344 211" class="flow" marker-end="url(#arw)"/>
-  <path d="M610 211 L650 211" class="flow" marker-end="url(#arw)"/>
-  <path d="M784 277 C784 318, 274 286, 274 328" class="flow dash" marker-end="url(#arw)"/>
-  <path d="M452 394 L508 394" class="flow" marker-end="url(#arw)"/>
+  <path d="M 180 176 C 202 176, 202 154, 224 154" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 180 206 C 202 206, 202 272, 224 272" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 412 154 C 438 154, 440 194, 464 194" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 412 272 C 438 272, 440 232, 464 232" class="arrow-line" marker-end="url(#arrow-open)"/>
+  <path d="M 658 212 L 704 212" class="arrow-line" marker-end="url(#arrow-open)"/>
 
-  <!-- Animated dots -->
-  <circle r="5" fill="var(--blue)" stroke="var(--bg)" stroke-width="1.5">
-    <animateMotion dur="1.6s" repeatCount="indefinite" path="M304 211 L344 211"/>
+  <!-- Animated packets -->
+  <circle r="4.5" fill="#2563eb">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 180 176 C 202 176, 202 154, 224 154"/>
   </circle>
-  <circle r="5" fill="var(--purple)" stroke="var(--bg)" stroke-width="1.5">
-    <animateMotion dur="1.6s" begin="0.4s" repeatCount="indefinite" path="M610 211 L650 211"/>
+  <circle r="4.5" fill="#7c3aed">
+    <animateMotion dur="2.2s" begin="0.3s" repeatCount="indefinite" path="M 180 206 C 202 206, 202 272, 224 272"/>
   </circle>
-  <circle r="5.5" fill="var(--red)" stroke="var(--bg)" stroke-width="1.5">
-    <animateMotion dur="3.0s" repeatCount="indefinite" path="M784 277 C784 318, 274 286, 274 328"/>
+  <circle r="4.5" fill="#d97706">
+    <animateMotion dur="2.0s" begin="0.7s" repeatCount="indefinite" path="M 412 154 C 438 154, 440 194, 464 194"/>
   </circle>
-  <circle r="5.5" fill="var(--green)" stroke="var(--bg)" stroke-width="1.5">
-    <animateMotion dur="1.6s" begin="0.8s" repeatCount="indefinite" path="M452 394 L508 394"/>
+  <circle r="4.5" fill="#c84b31">
+    <animateMotion dur="2.0s" begin="0.9s" repeatCount="indefinite" path="M 412 272 C 438 272, 440 232, 464 232"/>
   </circle>
+  <circle r="4.5" fill="#16a34a">
+    <animateMotion dur="1.6s" begin="1.2s" repeatCount="indefinite" path="M 658 212 L 704 212"/>
+  </circle>
+
+  <!-- Formula Summary Box -->
+  <g transform="translate(115, 366)">
+    <rect x="3" y="3" width="670" height="86" rx="14" class="box-ghost"/>
+    <rect x="0" y="0" width="670" height="86" rx="14" fill="url(#hatch-rose)" stroke="#c84b31" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="335" y="30" text-anchor="middle" class="node-label">Final Prediction Equation</text>
+    <text x="335" y="53" text-anchor="middle" class="node-sub" font-size="13">CHF_hat = B · exp( clip[ f(π), −ln c(t), +ln c(t) ] )   with   [CHF_hat · e⁻ʷ, CHF_hat · e⁺ʷ]</text>
+    <text x="335" y="73" text-anchor="middle" class="note-red">When f(π) → 0 or t → 0, the model calmly falls back to Katto–Ohno physics</text>
+  </g>
 </svg>
